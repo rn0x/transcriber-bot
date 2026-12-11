@@ -21,6 +21,7 @@ const SETTING_SCHEMAS = {
     const normalized = String(value).toLowerCase();
     return ['1', 'true', 'yes', 'on'].includes(normalized);
   }, z.boolean()),
+  asr_language: z.enum(['auto', 'ar', 'en', 'fr', 'de', 'it', 'es', 'pt', 'el', 'nl', 'pl', 'zh', 'ja', 'ko', 'vi']),
 };
 
 export const SETTING_KEYS = Object.freeze(Object.keys(SETTING_SCHEMAS));
@@ -34,6 +35,7 @@ function defaultsFromConfig(config) {
     maintenance: false,
     fail_open: config.subscriptionFailOpen,
     accurate_mode: false,
+    asr_language: config.asrLanguage,
   };
 }
 

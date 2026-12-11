@@ -79,7 +79,7 @@ ADMIN_IDS=123456789
 | `ASR_ACCURATE_MODEL_PATH` | `./models/cohere-transcribe-2.0-Q4_K_M.gguf` | وضع الدقة |
 | `AUTO_DOWNLOAD_MODELS` | `all` | تنزيل الموديلات الناقصة داخل Docker: all/fast/false |
 | `ASR_THREADS` | `4` | أنوية التفريغ |
-| `ASR_LANGUAGE` | `ar` | لغة التفريغ (14 لغة مدعومة) |
+| `ASR_LANGUAGE` | `ar` | لغة التفريغ: `ar`, `en`, `zh`, ... أو `auto` للكشف التلقائي |
 | `QUEUE_CONCURRENCY` | `1` | وظائف متوازية |
 | `MAX_QUEUE` | `50` | أقصى طول طابور |
 | `FREE_ATTEMPTS` | `5` | المحاولات المجانية |
@@ -232,7 +232,8 @@ ASR الحقيقي يستخدم `test/fixtures/jfk.wav` وموديل nano.
 /vip <id> on|off        عضوية VIP
 /set <key> <value>      free_attempts, daily_minutes,
                         max_file_mb, max_duration_min,
-                        maintenance, fail_open, accurate_mode
+                        maintenance, fail_open, accurate_mode,
+                        asr_language (ar/en/zh/.../auto)
 /channels               إدارة القنوات
 /addadmin /deladmin     إدارة المديرين
 /broadcast              بث رسالة لكل المستخدمين
@@ -306,6 +307,8 @@ docker compose up -d --no-build
 ### Features
 
 - Fully local Arabic/English transcription with transcribe.cpp GGUF models.
+- Auto language detection across 14 languages, or an explicit `asr_language`
+  (`ar`, `en`, `zh`, `ja`, ...).
 - Voice, audio, video, video notes, forwarded media, and audio/video documents.
 - Persistent SQLite job queue, restart recovery, immediate cancellation.
 - Free attempts → subscription gate; daily minute quota for subscribers; VIP

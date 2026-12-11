@@ -70,17 +70,21 @@ async function handleTranscribe(message) {
   busy = true;
   currentTaskId = message.id;
   abortController = new AbortController();
+  const requestedLanguage = message.language ?? workerData.language ?? 'ar';
   try {
     await ensureModel();
     const wav = await fsp.readFile(message.wavPath);
     const pcm = pcmFromWav(wav);
     const started = Date.now();
-    const result = await session.run(pcm, {
-      language: message.language ?? workerData.language ?? 'ar',
+    const runOptions = {
       transcriptStyle: 'clean',
       timestamps: 'word',
       signal: abortController.signal,
-    });
+    };
+    // Omitting the language prompt lets Cohere Transcribe 2 use its built-in
+    // 14-language auto-detection. Passing the literal "auto" is invalid.
+    if (requestedLanguage !== 'auto') runOptions.language = requestedLanguage;
+    const result = await session.run(pcm, runOptions);
     completedTasks += 1;
     parentPort.postMessage({
       type: 'result',
@@ -91,7 +95,7 @@ async function handleTranscribe(message) {
       result: {
         text: result.text ?? '',
         rawText: result.rawText ?? '',
-        language: result.language || (message.language ?? 'ar'),
+        language: result.language || (requestedLanguage === 'auto' ? 'auto' : requestedLanguage),
         timestampKind: result.timestampKind ?? 'word',
         segments: result.segments ?? [],
         words: result.words ?? [],
@@ -120,7 +124,7 @@ async function handleTranscribe(message) {
         result: {
           text: error.partialResult.text ?? '',
           rawText: error.partialResult.rawText ?? '',
-          language: error.partialResult.language || (message.language ?? 'ar'),
+          language: error.partialResult.language || (requestedLanguage === 'auto' ? 'auto' : requestedLanguage),
           timestampKind: error.partialResult.timestampKind ?? 'word',
           segments: error.partialResult.segments ?? [],
           words: error.partialResult.words ?? [],

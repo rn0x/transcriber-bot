@@ -153,6 +153,7 @@ export function createAdminHandlers(deps) {
         maintenance: values.maintenance ? i18n.t(language, 'common.on') : i18n.t(language, 'common.off'),
         failOpen: values.fail_open ? i18n.t(language, 'common.on') : i18n.t(language, 'common.off'),
         accurateMode: values.accurate_mode ? i18n.t(language, 'common.on') : i18n.t(language, 'common.off'),
+        asrLanguage: values.asr_language,
       }),
     ].join('\n');
     await sendOrEdit(ctx, text, adminSettingsKeyboard(i18n, language, values), { edit });

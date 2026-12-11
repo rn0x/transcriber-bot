@@ -110,8 +110,11 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
 - **One resident model.** `transcribe.mjs` keeps a single worker/model; switching
   between fast/accurate mode terminates the old worker. This fits the 16 GB
   CPU-only target.
-- **ASR language is fixed by `ASR_LANGUAGE`.** UI language and transcription
-  language are independent; the default is Arabic per requirements.
+- **ASR language is configurable.** UI language and transcription language are
+  independent. The default is Arabic; an admin can set
+  `/set asr_language auto` (14-language detection) or an explicit code such as
+  `en`, `zh`, `ja`. Auto mode omits the language prompt because the literal
+  `"auto"` is not a valid transcribe.cpp language code.
 - **Graceful shutdown requeues.** After a 12s drain, processing jobs are set back
   to `queued` in SQLite so the next start recovers them. On startup, every
   `processing` row is considered orphaned and requeued (single-instance queue);

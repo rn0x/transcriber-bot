@@ -62,7 +62,9 @@ const envSchema = z.object({
   ASR_ACCURATE_MODEL_PATH: z.string().min(1).default('./models/cohere-transcribe-2.0-Q4_K_M.gguf'),
   ASR_THREADS: intFromEnv(4, 1, 128),
   ASR_BACKEND: z.enum(['cpu', 'cpu_accel', 'vulkan', 'cuda', 'rocm', 'metal', 'auto']).default('cpu'),
-  ASR_LANGUAGE: z.string().min(2).max(8).default('ar'),
+  ASR_LANGUAGE: z
+    .enum(['auto', 'ar', 'en', 'fr', 'de', 'it', 'es', 'pt', 'el', 'nl', 'pl', 'zh', 'ja', 'ko', 'vi'])
+    .default('ar'),
   SEGMENT_SECONDS: intFromEnv(600, 60, 1800),
   WORKER_RECYCLE_JOBS: intFromEnv(20, 1, 1000),
   WORKER_TIMEOUT_MS: intFromEnv(900_000, 30_000, 7_200_000),

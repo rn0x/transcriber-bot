@@ -488,7 +488,7 @@ export function createJobsService({
       const result = await transcriber.transcribeSegments(conversion.segments, {
         signal: controller.signal,
         accurate: Boolean(settings.get('accurate_mode')),
-        language: config.asrLanguage,
+        language: settings.get('asr_language'),
         onProgress: ({ segmentIndex, segmentCount, percent }) => {
           const overall = 30 + (percent / 100) * 62;
           reporter.update(overall, 'Transcribe', {
@@ -507,7 +507,7 @@ export function createJobsService({
       setStage.run('send', 96, nowIso(), job.id);
       const payload = formatter.payloadFromJob(
         { ...job, duration_sec: durationSec },
-        { ...result, durationSec, language: result.language ?? config.asrLanguage },
+        { ...result, durationSec, language: result.language ?? settings.get('asr_language') },
       );
       payload.processing_sec = result.processingSec;
       payload.truncated = result.truncated;
