@@ -197,7 +197,7 @@ npm start
 
 ```bash
 npm run check     # node --check لكل الملفات
-npm test          # 59 اختبارًا: وحدات + تكامل + ASR حقيقي + soak
+npm test          # 60 اختبارًا: وحدات + تكامل + ASR حقيقي + soak
 npm run test:soak # 100 وظيفة متتالية ومراقبة RSS
 ```
 
@@ -437,7 +437,7 @@ npm run test:soak
 
 The suite includes a mock Telegram API server, real transcribe.cpp inference on
 the JFK sample, a 30-minute segmentation test, a 100-user broadcast with 429,
-and a 100-job RSS soak test. Latest result: **59/59 passing**.
+and a 100-job RSS soak test. Latest result: **60/60 passing**.
 
 The Docker image was built and verified: both models load on Linux CPU, and
 real inference inside the image produced the correct JFK text (11s → 2.6s).

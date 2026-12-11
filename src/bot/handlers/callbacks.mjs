@@ -1,6 +1,12 @@
 import { AppError } from '../../utils/errors.mjs';
-import { parseCallbackData, queueEstimate, rateLimitMessage, sendSubscriptionPrompt } from '../helpers.mjs';
-import { cancelKeyboard } from '../keyboards/index.mjs';
+import {
+  channelStatusLines,
+  parseCallbackData,
+  queueEstimate,
+  rateLimitMessage,
+  sendSubscriptionPrompt,
+} from '../helpers.mjs';
+import { cancelKeyboard, subscriptionKeyboard } from '../keyboards/index.mjs';
 
 export function registerCallbackHandlers(bot, deps) {
   const { jobs, subscription, users, i18n, logger, admin, config, mediaPicker, rateLimiter } = deps;
@@ -127,10 +133,11 @@ export function registerCallbackHandlers(bot, deps) {
       const language = user.language;
       const check = await subscription.check(user.id, { force: true });
       if (check.ok) {
+        const text = [i18n.t(language, 'subscription.passed'), ...channelStatusLines(i18n, language, check)].join(
+          '\n',
+        );
         await ctx.answerCallbackQuery({ text: i18n.t(language, 'subscription.passed').replace(/<[^>]+>/g, '') });
-        await ctx
-          .editMessageText(i18n.t(language, 'subscription.passed'), { reply_markup: undefined })
-          .catch(() => {});
+        await ctx.editMessageText(text, { parse_mode: 'HTML', reply_markup: undefined }).catch(() => {});
         return;
       }
       if (check.unavailable) {
@@ -138,14 +145,28 @@ export function registerCallbackHandlers(bot, deps) {
         await ctx.answerCallbackQuery({ text: i18n.t(language, key).replace(/<[^>]+>/g, ''), show_alert: true });
         return;
       }
-      const channels = (check.requiredMissing.length ? check.requiredMissing : check.missing)
+      const missing = (check.requiredMissing.length ? check.requiredMissing : check.missing)
         .map((channel) => channel.title || channel.chat_id)
         .join('، ');
       await ctx.answerCallbackQuery({
-        text: i18n.t(language, 'subscription.stillMissing', { channels }).replace(/<[^>]+>/g, '').slice(0, 190),
+        text: i18n.t(language, 'subscription.stillMissing', { channels: missing }).replace(/<[^>]+>/g, '').slice(0, 190),
         show_alert: true,
       });
-      await sendSubscriptionPrompt(ctx.api, i18n, language, check, ctx.chat.id).catch(() => {});
+      const bodyKey = check.requiredMissing?.length ? 'subscription.bodyRequired' : 'subscription.bodyOptional';
+      const text = [
+        i18n.t(language, 'subscription.title'),
+        '',
+        i18n.t(language, bodyKey),
+        ...channelStatusLines(i18n, language, check),
+      ].join('\n');
+      const options = {
+        parse_mode: 'HTML',
+        reply_markup: subscriptionKeyboard(i18n, language, check),
+        disable_web_page_preview: true,
+      };
+      await ctx.editMessageText(text, options).catch(() =>
+        sendSubscriptionPrompt(ctx.api, i18n, language, check, ctx.chat.id, { showStatus: true }).catch(() => {}),
+      );
       return;
     }
     if (parsed.type === 'cancel') {

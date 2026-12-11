@@ -1,4 +1,5 @@
-import { formatDuration } from '../../utils/text.mjs';
+import { escapeHtml, formatDuration } from '../../utils/text.mjs';
+import { subscriptionKeyboard } from '../keyboards/index.mjs';
 import {
   asrLanguageKeyboard,
   languageKeyboard,
@@ -27,6 +28,42 @@ export function registerStartHandlers(bot, deps) {
     } else {
       await ctx.reply(text, options);
     }
+  }
+
+  async function sendOnboarding(ctx, user) {
+    const language = user.language;
+    const channels = subscription.listChannels({ enabledOnly: true });
+    // Nothing to onboard into yet; keep the flag so it appears once a channel
+    // is enabled instead of burning the one-time onboarding.
+    if (channels.length === 0) return;
+    if (!ctx.state.isAdmin && !user.is_vip) {
+      const free = quota.freeAttemptsRemaining(user);
+      const check = {
+        channels: channels.map((channel) => ({
+          title: channel.title,
+          chatId: channel.chat_id,
+          link: subscription.channelLink(channel),
+        })),
+      };
+      const text = [
+        i18n.t(language, 'onboarding.title'),
+        '',
+        i18n.t(language, 'onboarding.body', { count: free }),
+        '',
+        ...channels.map((channel) => `• ${escapeHtml(channel.title || channel.chat_id)}`),
+      ].join('\n');
+      try {
+        await ctx.reply(text, {
+          parse_mode: 'HTML',
+          reply_markup: subscriptionKeyboard(i18n, language, check),
+          disable_web_page_preview: true,
+        });
+      } catch (error) {
+        logger.warn({ err: error, userId: user.id }, 'failed to send onboarding');
+        return;
+      }
+    }
+    users.markOnboarded(user.id);
   }
 
   async function sendAccount(ctx) {
@@ -77,6 +114,10 @@ export function registerStartHandlers(bot, deps) {
       parse_mode: 'HTML',
       reply_markup: mainReplyKeyboard(i18n, language, ctx.state.isAdmin),
     });
+
+    if (!user.onboarded) {
+      await sendOnboarding(ctx, user);
+    }
   });
 
   bot.command('help', async (ctx) => {
@@ -132,8 +173,8 @@ export function registerStartHandlers(bot, deps) {
       account: [i18n.t('ar', 'start.buttons.account'), i18n.t('en', 'start.buttons.account')],
       help: [i18n.t('ar', 'start.buttons.help'), i18n.t('en', 'start.buttons.help')],
       admin: [i18n.t('ar', 'start.buttons.admin'), i18n.t('en', 'start.buttons.admin')],
-      arabic: [`🌐 ${i18n.t('ar', 'languages.ar')}`],
-      english: [`🌐 ${i18n.t('en', 'languages.en')}`],
+      arabic: [i18n.t('ar', 'languages.ar')],
+      english: [i18n.t('en', 'languages.en')],
     };
     if (labels.settings.includes(text)) return sendSettings(ctx);
     if (labels.account.includes(text)) return sendAccount(ctx);

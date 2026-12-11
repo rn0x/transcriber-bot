@@ -7,8 +7,8 @@ function navigationTexts(i18n) {
     texts.add(i18n.t(language, 'start.buttons.account'));
     texts.add(i18n.t(language, 'start.buttons.help'));
     texts.add(i18n.t(language, 'start.buttons.admin'));
-    texts.add(`🌐 ${i18n.t(language, 'languages.ar')}`);
-    texts.add(`🌐 ${i18n.t(language, 'languages.en')}`);
+    texts.add(i18n.t(language, 'languages.ar'));
+    texts.add(i18n.t(language, 'languages.en'));
   }
   return texts;
 }

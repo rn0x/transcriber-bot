@@ -158,16 +158,33 @@ export function rateLimitMessage(i18n, language, result) {
   return lines.join('\n\n');
 }
 
-export async function sendSubscriptionPrompt(api, i18n, language, check, chatId) {
+export function channelStatusLines(i18n, language, check) {
+  const channels = check.channels ?? [];
+  if (channels.length === 0) return [];
+  return [
+    '',
+    i18n.t(language, 'subscription.channelStatus'),
+    ...channels.map((channel) => {
+      let statusKey = 'subscription.missing';
+      if (channel.unavailable) statusKey = 'subscription.error';
+      else if (channel.ok) statusKey = 'subscription.joined';
+      return `• ${escapeHtml(channel.title || channel.chatId)} — ${i18n.t(language, statusKey)}`;
+    }),
+  ];
+}
+
+export async function sendSubscriptionPrompt(api, i18n, language, check, chatId, { showStatus = false } = {}) {
   const bodyKey = check.requiredMissing?.length ? 'subscription.bodyRequired' : 'subscription.bodyOptional';
-  const text = [
-    i18n.t(language, 'subscription.title'),
-    '',
-    i18n.t(language, bodyKey),
-    '',
-    ...(check.channels ?? []).map((channel) => `• ${escapeHtml(channel.title || channel.chatId)}`),
-  ].join('\n');
-  return api.sendMessage(chatId, text, {
+  const lines = [i18n.t(language, 'subscription.title'), '', i18n.t(language, bodyKey)];
+  if (showStatus) {
+    lines.push(...channelStatusLines(i18n, language, check));
+  } else {
+    lines.push(
+      '',
+      ...(check.channels ?? []).map((channel) => `• ${escapeHtml(channel.title || channel.chatId)}`),
+    );
+  }
+  return api.sendMessage(chatId, lines.join('\n'), {
     parse_mode: 'HTML',
     reply_markup: subscriptionKeyboard(i18n, language, check),
     disable_web_page_preview: true,

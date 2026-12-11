@@ -32,8 +32,8 @@ export function createUsersService(db, config) {
   const selectById = db.prepare('SELECT * FROM users WHERE id = ?');
   const selectByUsername = db.prepare('SELECT * FROM users WHERE lower(username) = lower(?) LIMIT 1');
   const insert = db.prepare(`
-    INSERT INTO users (id, username, first_name, language, is_admin, created_at, last_seen_at)
-    VALUES (@id, @username, @first_name, @language, @is_admin, @created_at, @last_seen_at)
+    INSERT INTO users (id, username, first_name, language, is_admin, created_at, last_seen_at, onboarded)
+    VALUES (@id, @username, @first_name, @language, @is_admin, @created_at, @last_seen_at, 0)
     ON CONFLICT(id) DO UPDATE SET
       username = excluded.username,
       first_name = excluded.first_name,
@@ -53,6 +53,7 @@ export function createUsersService(db, config) {
   const updateFreeUsed = db.prepare('UPDATE users SET free_used = free_used + ? WHERE id = ?');
   const grantAttemptsStmt = db.prepare('UPDATE users SET bonus_attempts = bonus_attempts + ? WHERE id = ?');
   const stmtResetFreeUsed = db.prepare('UPDATE users SET free_used = 0, bonus_attempts = 0 WHERE id = ?');
+  const stmtMarkOnboarded = db.prepare('UPDATE users SET onboarded = 1 WHERE id = ?');
   const countAll = db.prepare('SELECT COUNT(*) AS n FROM users');
   const countBanned = db.prepare('SELECT COUNT(*) AS n FROM users WHERE is_banned = 1');
   const listRecent = db.prepare('SELECT * FROM users ORDER BY last_seen_at DESC LIMIT ?');
@@ -162,6 +163,10 @@ export function createUsersService(db, config) {
     stmtResetFreeUsed.run(userId);
   }
 
+  function markOnboarded(userId) {
+    stmtMarkOnboarded.run(userId);
+  }
+
   function grantAttempts(userId, count = 1) {
     const amount = Math.max(1, Math.min(1000, Number(count) || 1));
     grantAttemptsStmt.run(amount, userId);
@@ -206,6 +211,7 @@ export function createUsersService(db, config) {
     setDailyMinutes,
     addFreeUsed,
     resetFreeUsed,
+    markOnboarded,
     grantAttempts,
     stats,
     recent,

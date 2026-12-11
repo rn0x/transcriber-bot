@@ -96,6 +96,16 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
   If at least one channel is mandatory, all mandatory channels must be joined.
   If no channel is mandatory, membership in at least one enabled channel is
   enough. Default seeded channels are mandatory.
+- **One-time onboarding.** New users are inserted with `onboarded=0` and see the
+  enabled subscription channels once on their first `/start`, with join links
+  and a verify button; the flag is set after the message is sent so it never
+  repeats. Existing users were migrated as already onboarded.
+- **Verification shows per-channel status.** Pressing the verify button re-checks
+  membership and lists every channel as joined, missing, or unavailable instead
+  of only naming the missing ones.
+- **Buttons are emoji-free.** Reply and inline keyboard labels avoid emoji;
+  selection markers use a plain `✓`. Message bodies may still use decorative
+  emoji.
 - **Free attempts vs daily quota.** Free attempts limit users before the
   subscription gate; admins can grant `bonus_attempts`, so effective remaining
   is `base + bonus - free_used`. `DAILY_MINUTES` applies only to subscribed
@@ -175,7 +185,7 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
 
 ## Testing
 
-- `npm test` runs 59 tests: config, migrations, quotas/timezone, formatting,
+- `npm test` runs 60 tests: config, migrations, quotas/timezone, formatting,
   subscription cache/errors, rate-limit escalation, 100-user broadcast with 429,
   media probing and 30-minute segmentation, real transcribe.cpp ASR on
   `test/fixtures/jfk.wav`, Telegram-mock bot integration, 100-job soak,

@@ -272,7 +272,7 @@ test('start followed by a reply-keyboard language button is not rate limited', {
   const { db, send, sendCommand, user } = await setup(t);
   const from = user(12);
   await sendCommand('/start', from);
-  await send({ text: '🌐 العربية' }, from);
+  await send({ text: 'العربية' }, from);
   const violations = db.prepare('SELECT COUNT(*) AS n FROM rate_violations WHERE user_id = 12').get().n;
   assert.equal(violations, 0, 'UI navigation must not count as spam');
   assert.equal(db.prepare('SELECT language FROM users WHERE id = 12').get().language, 'ar');
@@ -294,12 +294,22 @@ test('the subscription gate blocks non-members and the retry button verifies mem
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 2').get().n, 0);
 
   mock.setMembership('@i8xApp', 2, 'member');
+  await sendCallback('sub:check', from);
+  const partial = mock.messages.find(
+    (message) => message.chat?.id === 2 && String(message.text ?? '').includes('حالة القنوات'),
+  );
+  assert.ok(partial, 'verification must show each channel status');
+  assert.ok(partial.text.includes('i8xApp — منضم'));
+  assert.ok(partial.text.includes('tqw24h — غير منضم'));
+
   mock.setMembership('@tqw24h', 2, 'member');
   await sendCallback('sub:check', from);
   const verified = mock.messages.find(
     (message) => String(message.text ?? '').includes('تم التحقق من الاشتراك'),
   );
   assert.ok(verified, 'subscription verification should succeed');
+  assert.ok(verified.text.includes('i8xApp — منضم'));
+  assert.ok(verified.text.includes('tqw24h — منضم'));
 });
 
 test('the same file is not processed twice concurrently', { timeout: 60_000 }, async (t) => {
@@ -375,6 +385,27 @@ test('disabled subscription channels block exhausted free users instead of grant
   );
   assert.ok(notice, 'no-channels misconfiguration must block, not subscribe');
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 14').get().n, 0);
+});
+
+test('the first /start shows the enabled channels once and never repeats', { timeout: 20_000 }, async (t) => {
+  const { mock, services, sendCommand, user } = await setup(t);
+  const from = user(15);
+  const onboardingMessages = () =>
+    mock.messages.filter(
+      (message) =>
+        message.chat?.id === 15 &&
+        (message.reply_markup?.inline_keyboard ?? [])
+          .flat()
+          .some((button) => /^https:\/\/t\.me\//.test(String(button.url ?? ''))),
+    );
+
+  await sendCommand('/start', from);
+  assert.equal(onboardingMessages().length, 1, 'first /start must show the channel links');
+  assert.ok(onboardingMessages()[0].text.includes('محاولة مجانية'));
+  assert.equal(services.users.getUser(15).onboarded, 1);
+
+  await sendCommand('/start', from);
+  assert.equal(onboardingMessages().length, 1, 'onboarding must not repeat on later starts');
 });
 
 test('groups and supergroups are ignored completely, including admins', { timeout: 20_000 }, async (t) => {

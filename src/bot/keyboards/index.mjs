@@ -7,8 +7,8 @@ export function mainReplyKeyboard(i18n, language, isAdmin = false) {
     .row()
     .text(i18n.t(language, 'start.buttons.help'))
     .row()
-    .text(`🌐 ${i18n.t('ar', 'languages.ar')}`)
-    .text(`🌐 ${i18n.t('en', 'languages.en')}`)
+    .text(i18n.t('ar', 'languages.ar'))
+    .text(i18n.t('en', 'languages.en'))
     .resized()
     .persistent();
   if (isAdmin) keyboard.row().text(i18n.t(language, 'start.buttons.admin'));
@@ -28,7 +28,7 @@ export function settingsFormatKeyboard(i18n, language, current) {
   const formats = ['text', 'txt', 'json', 'sql', 'srt', 'vtt'];
   formats.forEach((format, index) => {
     const label = i18n.t(language, `formats.${format}`);
-    keyboard.text(`${format === current ? '✅ ' : ''}${label}`, `settings:format:${format}`);
+    keyboard.text(`${format === current ? '✓ ' : ''}${label}`, `settings:format:${format}`);
     if (index % 2 === 1) keyboard.row();
   });
   return keyboard;
@@ -48,7 +48,7 @@ export function asrLanguageKeyboard(i18n, language, current) {
   const codes = ['auto', 'ar', 'en', 'zh', 'ja', 'ko', 'fr', 'de', 'es', 'it', 'pt', 'el', 'nl', 'pl', 'vi'];
   codes.forEach((code, index) => {
     const label = i18n.t(language, `asrLanguages.${code}`);
-    keyboard.text(`${code === current ? '✅ ' : ''}${label}`, `settings:setasr:${code}`);
+    keyboard.text(`${code === current ? '✓ ' : ''}${label}`, `settings:setasr:${code}`);
     if (index % 2 === 1) keyboard.row();
   });
   return keyboard;
@@ -75,7 +75,7 @@ export function languagePickKeyboard(i18n, language, token, current = 'auto') {
   const codes = ['auto', 'ar', 'en', 'zh', 'ja', 'ko', 'fr', 'de', 'es', 'it', 'pt', 'el', 'nl', 'pl', 'vi'];
   codes.forEach((code, index) => {
     const label = i18n.t(language, `asrLanguages.${code}`);
-    keyboard.text(`${code === current ? '✅ ' : ''}${label}`, `picklang:${token}:${code}`);
+    keyboard.text(`${code === current ? '✓ ' : ''}${label}`, `picklang:${token}:${code}`);
     if (index % 2 === 1) keyboard.row();
   });
   return keyboard;
@@ -119,10 +119,11 @@ export function adminUserKeyboard(i18n, language, user) {
 export function adminChannelsKeyboard(i18n, language, channels) {
   const keyboard = new InlineKeyboard();
   for (const channel of channels) {
+    const state = channel.enabled ? i18n.t(language, 'common.on') : i18n.t(language, 'common.off');
     keyboard
-      .text(`${channel.enabled ? '🟢' : '🔴'} ${channel.title || channel.chat_id}`, `admin:test:${channel.id}`)
-      .text('🔁', `admin:toggle:${channel.id}`)
-      .text('🗑', `admin:remove:${channel.id}`)
+      .text(`${channel.title || channel.chat_id} (${state})`, `admin:test:${channel.id}`)
+      .text(i18n.t(language, 'admin.buttons.toggle'), `admin:toggle:${channel.id}`)
+      .text(i18n.t(language, 'admin.buttons.remove'), `admin:remove:${channel.id}`)
       .row();
   }
   keyboard.text(i18n.t(language, 'admin.buttons.back'), 'admin:panel');

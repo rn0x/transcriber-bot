@@ -68,13 +68,17 @@
     "sendMedia": "Send a voice message, audio, video, or an audio/video file now.",
     "freeAttempts": "You have {{count}} free attempts left.",
     "buttons": {
-      "settings": "⚙️ Settings",
-      "help": "📖 Help",
-      "account": "📊 My account",
-      "admin": "🛠 Admin panel",
-      "language": "🌐 Language",
-      "format": "📄 Output format"
+      "settings": "Settings",
+      "help": "Help",
+      "account": "My account",
+      "admin": "Admin panel",
+      "language": "Language",
+      "format": "Output format"
     }
+  },
+  "onboarding": {
+    "title": "🎁 <b>Welcome to the bot!</b>",
+    "body": "You have {{count}} free attempts. If you want more quota, join the channels below and press “Check”:"
   },
   "help": {
     "title": "📖 Help",
@@ -143,7 +147,7 @@
     "fileReady": "📄 Your file is ready.",
     "moreFormats": "Choose another format:",
     "truncatedNote": "Note: some segments reached the length cap; a small part of the text may be missing.",
-    "formatButton": "📄 {{format}}",
+    "formatButton": "{{format}}",
     "expires": "The result stays available for {{hours}} hours.",
     "partLabel": "Part {{current}}/{{total}}",
     "empty": "No speech was detected in this file. Try a clearer recording."
@@ -152,8 +156,8 @@
     "title": "🔒 <b>Subscription required</b>",
     "bodyRequired": "You have used your free attempts. To continue, join the following channels and press “I checked”:",
     "bodyOptional": "To continue, join one of the following channels and press “I checked”:",
-    "join": "➕ Join: {{channel}}",
-    "check": "✅ I checked",
+    "join": "Join: {{channel}}",
+    "check": "I checked",
     "stillMissing": "I could not confirm your membership in: {{channels}}. Join and press “I checked” again.",
     "passed": "Subscription verified ✅ Send the file again.",
     "unavailable": "Subscription checks are temporarily unavailable. No attempt was used. Try again later.",
@@ -164,7 +168,7 @@
     "joined": "joined",
     "missing": "not joined",
     "error": "check error",
-    "checkAgain": "🔄 Check again"
+    "checkAgain": "Check again"
   },
   "quota": {
     "exhausted": "⛔ <b>Daily quota exhausted</b>\n\nUsed: <b>{{used}}</b>\nLimit: <b>{{limit}}</b>\nRemaining: <b>{{remaining}}</b>\n\nThe quota resets at midnight {{timezone}}.",
@@ -277,20 +281,20 @@
       "line": "{{time}} — {{action}} — {{actor}} — {{target}}"
     },
     "buttons": {
-      "stats": "📊 Stats",
-      "users": "👤 Users",
-      "channels": "📢 Channels",
-      "settings": "⚙️ Settings",
-      "broadcast": "📣 Broadcast",
-      "logs": "📜 Logs",
-      "back": "⬅️ Back",
-      "banned": "🚫 Ban",
-      "unbanned": "✅ Unban",
-      "reset": "♻️ Reset",
-      "grant": "🎁 Grant attempt",
-      "toggle": "🔁 Toggle",
-      "test": "🧪 Test",
-      "remove": "🗑 Remove"
+      "stats": "Stats",
+      "users": "Users",
+      "channels": "Channels",
+      "settings": "Settings",
+      "broadcast": "Broadcast",
+      "logs": "Logs",
+      "back": "Back",
+      "banned": "Ban",
+      "unbanned": "Unban",
+      "reset": "Reset",
+      "grant": "Grant attempt",
+      "toggle": "Toggle",
+      "test": "Test",
+      "remove": "Remove"
     }
   },
   "adminAlerts": {
