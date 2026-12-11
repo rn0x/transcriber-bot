@@ -15,6 +15,7 @@
 | Accurate model | `cohere-transcribe-2.0-Q4_K_M.gguf` (1.34 GB) loaded and tested: 11s JFK, 4.56×, RSS 1.5 GB |
 | ASR smoke test | 11-second JFK WAV → correct text, 22 word timestamps, ≈10.8× realtime |
 | 30-minute ASR test | 3×600s segments → 3,600 words, 57 segments in 171s (10.55×), RSS 694 MB |
+| Docker image | `transcriber-bot:local` built with Docker 29.1.3 (WSL Ubuntu 26.04); both models load on Linux CPU; nano inference produced the JFK text in 2.6s |
 
 Package versions were read from the npm registry and official docs before use:
 grammY 1.48, better-sqlite3 13.2, transcribe-cpp 0.6.0, p-queue 10, pino 10.4,
@@ -155,7 +156,7 @@ PRAGMAs: `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`,
   process RSS 90 MB).
 - Restart recovery: stale processing job requeued and completed.
 
-Actual final result: **54/54 pass, 0 fail**; `node --check` passes 51 files.
+Actual final result: **54/54 pass, 0 fail**; `node --check` passes 53 files.
 
 ## 7. Acceptance criteria mapping
 

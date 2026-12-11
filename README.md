@@ -97,6 +97,7 @@ npm run download:models -- --profile all
 `handy-computer/cohere-transcribe-2.0-gguf` على Hugging Face. الموديل يعمل
 على WAV أحادي 16kHz، والبوت يحوّل تلقائيًا عبر ffmpeg. تم تنزيل الموديلين
 واختبارهما محليًا؛ الموديل الدقيق ≈1.34GB وسرعته ≈4.6× وذاكرته ≈1.5GB.
+ملفات GGUF لا تُرفع إلى git؛ نزّلها بالأمر أعلاه.
 
 ### Local Bot API (اختياري لكن مطلوب لـ 2GB)
 
@@ -168,6 +169,9 @@ npm run test:soak # 100 وظيفة متتالية ومراقبة RSS
 يستخدم الاختبار خادم Telegram وهميًا لمحاكاة `getMe`, `getFile`,
 `getChatMember`, `sendMessage`, `copyMessage`, `callback_query`، إلخ. اختبار
 ASR الحقيقي يستخدم `test/fixtures/jfk.wav` وموديل nano.
+
+تم بناء صورة Docker والتحقق منها: الموديلان يُحمّلان على Linux CPU، والتفريغ
+الفعلي داخل الصورة أنتج نص JFK الصحيح (11 ثانية → 2.6 ثانية).
 
 ### أوامر المستخدم
 
@@ -296,7 +300,8 @@ npm start
 ```
 
 Both models were downloaded and verified locally: nano Q8_0 (503 MB, ≈10.8×)
-and the accuracy model Q4_K_M (1.34 GB, ≈4.6×, ≈1.5 GB RSS).
+and the accuracy model Q4_K_M (1.34 GB, ≈4.6×, ≈1.5 GB RSS). The GGUF files
+are intentionally not committed; download them with the command above.
 
 ### Docker (recommended for production)
 
@@ -339,6 +344,9 @@ npm run test:soak
 The suite includes a mock Telegram API server, real transcribe.cpp inference on
 the JFK sample, a 30-minute segmentation test, a 100-user broadcast with 429,
 and a 100-job RSS soak test. Latest result: **54/54 passing**.
+
+The Docker image was built and verified: both models load on Linux CPU, and
+real inference inside the image produced the correct JFK text (11s → 2.6s).
 
 ### Output formats
 

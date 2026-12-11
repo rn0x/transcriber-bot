@@ -18,6 +18,7 @@ system.
 | CPU | Intel i5-12450H, 8 cores / 12 threads |
 | RAM | 24 GB (≈15 GB free during checks) |
 | OS | Windows (development); Linux x86_64 is the deployment target |
+| Docker | 29.1.3 in WSL Ubuntu 26.04; image `transcriber-bot:local` builds and runs |
 
 ## Commands
 
