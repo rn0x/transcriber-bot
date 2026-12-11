@@ -157,7 +157,9 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
   embed the token.
 - Reject files whose magic bytes indicate executables/archives/PDFs and files
   without a decodable audio stream.
-- Chat-private-only for transcription; admins may use admin commands in groups.
+- Private-chat-only for every feature, including admin commands. Updates from
+  groups, supergroups and channels are ignored before any handler or quota
+  logic.
 
 ## Code conventions
 
@@ -173,7 +175,7 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
 
 ## Testing
 
-- `npm test` runs 56 tests: config, migrations, quotas/timezone, formatting,
+- `npm test` runs 57 tests: config, migrations, quotas/timezone, formatting,
   subscription cache/errors, rate-limit escalation, 100-user broadcast with 429,
   media probing and 30-minute segmentation, real transcribe.cpp ASR on
   `test/fixtures/jfk.wav`, Telegram-mock bot integration, 100-job soak,

@@ -129,6 +129,18 @@ async function setup(t) {
       },
     });
   }
+  async function sendGroup(message, from) {
+    await bot.handleUpdate({
+      update_id: updateId++,
+      message: {
+        message_id: 9000 + updateId,
+        date: Math.floor(Date.now() / 1000),
+        chat: { id: -1001234567890, type: 'supergroup', title: 'Test Group' },
+        from,
+        ...message,
+      },
+    });
+  }
   function voiceMessage(fileUniqueId = 'unique-voice-1') {
     return {
       voice: {
@@ -179,6 +191,7 @@ async function setup(t) {
     send,
     sendCommand,
     sendCallback,
+    sendGroup,
     pickLanguage,
     voiceMessage,
     user,
@@ -344,6 +357,15 @@ test('rapid messages trigger rate limiting and end in an automatic ban', { timeo
   for (let index = 0; index < 9; index += 1) await send({ text: 'hello' }, from);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 3').get().n, 0);
   assert.equal(db.prepare('SELECT free_used FROM users WHERE id = 3').get().free_used, 0);
+});
+
+test('groups and supergroups are ignored completely, including admins', { timeout: 20_000 }, async (t) => {
+  const { mock, db, sendGroup, user } = await setup(t);
+  await sendGroup({ text: '/admin', entities: [{ type: 'bot_command', offset: 0, length: 6 }] }, user(999));
+  await sendGroup({ text: 'hello' }, user(13));
+  await sendGroup({ text: '/start', entities: [{ type: 'bot_command', offset: 0, length: 6 }] }, user(13));
+  assert.equal(mock.callsOf('sendMessage').length, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 0);
 });
 
 test('admin commands are protected and callback actions reject non-owners', { timeout: 30_000 }, async (t) => {

@@ -3,7 +3,16 @@ import { detectLanguage } from '../../services/users.mjs';
 export function createAuthMiddleware({ users, settings, i18n, logger }) {
   return async (ctx, next) => {
     if (!ctx.from) return;
-    if (ctx.chat?.type === 'channel') return;
+    // Private chats only. Groups, supergroups and channels are ignored for
+    // every user, including admins. Media processing is private-only by design.
+    if (!ctx.chat || ctx.chat.type !== 'private') {
+      logger.debug(
+        { chatId: ctx.chat?.id, type: ctx.chat?.type, userId: ctx.from.id },
+        'ignoring non-private update',
+      );
+      return;
+    }
+
     const user = users.ensureUser(ctx.from);
     const isAdmin = users.isAdmin(user.id);
     const language = user.language ?? detectLanguage(ctx.from);
@@ -26,11 +35,6 @@ export function createAuthMiddleware({ users, settings, i18n, logger }) {
         dateStyle: 'short',
       }).format(new Date(Number(user.muted_until)));
       await replyLocalized(ctx, i18n, language, 'errors.muted', { until });
-      return;
-    }
-
-    if (ctx.chat?.type && ctx.chat.type !== 'private' && !isAdmin) {
-      logger.debug({ chatId: ctx.chat.id, type: ctx.chat.type }, 'ignoring non-private update');
       return;
     }
 

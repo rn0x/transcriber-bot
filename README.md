@@ -24,6 +24,7 @@ generated from `assets/social-preview.html`). To activate it on GitHub, open
 
 - تفريغ عربي/إنجليزي محلي بسرعة ≈8–11× الزمن الحقيقي على CPU (موديل nano Q8_0).
 - Voice، Audio، Video، Video Note، وملفات الصوت/الفيديو والمحوّلة.
+- يعمل في الدردشة الخاصة فقط؛ المجموعات والقنوات تُتجاهل تمامًا حتى لأوامر المدير.
 - اختيار لغة التفريغ عند كل ملف: Auto أو العربية/الإنجليزية/الصينية وغيرها (14 لغة).
 - طابور دائم في SQLite + p-queue، استعادة بعد إعادة التشغيل، وإلغاء فوري.
 - حصة مجانية (`FREE_ATTEMPTS`) ثم بوابة اشتراك بقنوات قابلة للإدارة.
@@ -196,7 +197,7 @@ npm start
 
 ```bash
 npm run check     # node --check لكل الملفات
-npm test          # 56 اختبارًا: وحدات + تكامل + ASR حقيقي + soak
+npm test          # 57 اختبارًا: وحدات + تكامل + ASR حقيقي + soak
 npm run test:soak # 100 وظيفة متتالية ومراقبة RSS
 ```
 
@@ -322,6 +323,8 @@ docker compose up -d --no-build
 - Auto language detection across 14 languages, or an explicit `asr_language`
   (`ar`, `en`, `zh`, `ja`, ...).
 - Voice, audio, video, video notes, forwarded media, and audio/video documents.
+- Private chats only: groups, supergroups and channels are ignored completely,
+  including admin commands.
 - Per-file language picker: Auto or 14 languages (Arabic, English, Chinese,
   Japanese, Korean, French, German, Spanish, Italian, Portuguese, Greek, Dutch,
   Polish, Vietnamese).
@@ -434,7 +437,7 @@ npm run test:soak
 
 The suite includes a mock Telegram API server, real transcribe.cpp inference on
 the JFK sample, a 30-minute segmentation test, a 100-user broadcast with 429,
-and a 100-job RSS soak test. Latest result: **56/56 passing**.
+and a 100-job RSS soak test. Latest result: **57/57 passing**.
 
 The Docker image was built and verified: both models load on Linux CPU, and
 real inference inside the image produced the correct JFK text (11s → 2.6s).
