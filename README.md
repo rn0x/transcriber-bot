@@ -152,7 +152,7 @@ npm start
 
 ```bash
 npm run check     # node --check لكل الملفات
-npm test          # 50 اختبارًا: وحدات + تكامل + ASR حقيقي + soak
+npm test          # 51 اختبارًا: وحدات + تكامل + ASR حقيقي + soak
 npm run test:soak # 100 وظيفة متتالية ومراقبة RSS
 ```
 
@@ -320,7 +320,7 @@ npm run test:soak
 
 The suite includes a mock Telegram API server, real transcribe.cpp inference on
 the JFK sample, a 30-minute segmentation test, a 100-user broadcast with 429,
-and a 100-job RSS soak test. Latest result: **50/50 passing**.
+and a 100-job RSS soak test. Latest result: **51/51 passing**.
 
 ### Output formats
 

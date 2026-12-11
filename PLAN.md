@@ -131,7 +131,7 @@ PRAGMAs: `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`,
 
 ## 6. Test plan and actual results
 
-`npm test` (Node's built-in runner, 50 tests, sequential):
+`npm test` (Node's built-in runner, 51 tests, sequential):
 
 - Config validation, invalid token/timezone, defaults.
 - SQLite migrations, WAL for file DB, foreign keys, idempotency.
@@ -154,7 +154,7 @@ PRAGMAs: `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`,
   process RSS 90 MB).
 - Restart recovery: stale processing job requeued and completed.
 
-Actual final result: **50/50 pass, 0 fail**; `node --check` passes 50 files.
+Actual final result: **51/51 pass, 0 fail**; `node --check` passes 50 files.
 
 ## 7. Acceptance criteria mapping
 

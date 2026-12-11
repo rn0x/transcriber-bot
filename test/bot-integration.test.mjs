@@ -209,6 +209,9 @@ test('the subscription gate blocks non-members and the retry button verifies mem
     (message) => message.chat?.id === 2 && String(message.text ?? '').includes('الاشتراك مطلوب'),
   );
   assert.ok(prompt, 'subscription prompt should be sent');
+  const buttons = (prompt.reply_markup?.inline_keyboard ?? []).flat();
+  assert.ok(buttons.filter((button) => button.url).length >= 2, 'both channel links must be present');
+  assert.ok(buttons.some((button) => button.callback_data === 'sub:check'));
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 2').get().n, 0);
 
   mock.setMembership('@i8xChat', 2, 'member');
@@ -233,6 +236,23 @@ test('the same file is not processed twice concurrently', { timeout: 60_000 }, a
   await send(voiceMessage('repeat-unique'), from);
   const jobs = db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 6').get().n;
   assert.equal(jobs, 1);
+});
+
+test('subscribed users are blocked when the daily minute quota is insufficient', { timeout: 30_000 }, async (t) => {
+  const { mock, db, services, send, voiceMessage, user } = await setup(t);
+  const from = user(10);
+  services.users.ensureUser(from);
+  db.prepare('UPDATE users SET free_used = 5 WHERE id = 10').run();
+  services.quota.addUsage(10, 7200);
+  mock.setMembership('@i8xChat', 10, 'member');
+  mock.setMembership('@tqw24h', 10, 'member');
+  await send(voiceMessage('quota-unique'), from);
+  const notice = mock.messages.find(
+    (message) => message.chat?.id === 10 && String(message.text ?? '').includes('حصتك المتبقية'),
+  );
+  assert.ok(notice, 'quota rejection message expected');
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 10').get().n, 0);
+  assert.equal(services.users.getUser(10).free_used, 5);
 });
 
 test('rapid messages trigger rate limiting and end in an automatic ban', { timeout: 30_000 }, async (t) => {
