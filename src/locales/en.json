@@ -40,6 +40,28 @@
     "srt": "SRT subtitles",
     "vtt": "VTT subtitles"
   },
+  "asrLanguages": {
+    "auto": "Auto detect",
+    "ar": "Arabic",
+    "en": "English",
+    "fr": "French",
+    "de": "German",
+    "it": "Italian",
+    "es": "Spanish",
+    "pt": "Portuguese",
+    "el": "Greek",
+    "nl": "Dutch",
+    "pl": "Polish",
+    "zh": "Chinese",
+    "ja": "Japanese",
+    "ko": "Korean",
+    "vi": "Vietnamese"
+  },
+  "languagePick": {
+    "title": "🌐 <b>Choose the transcription language for this file</b>\nProcessing starts after you choose.",
+    "selected": "Transcription language selected: {{language}}",
+    "expired": "This selection expired. Send the file again."
+  },
   "start": {
     "greeting": "Welcome {{name}} 👋",
     "description": "Send me a voice note, audio, or video and I will transcribe it locally and privately.",
@@ -56,12 +78,14 @@
   },
   "help": {
     "title": "📖 Help",
-    "body": "Send a voice note, audio, video, or any file containing audio, and I will transcribe it.\n\n<b>Supported:</b> voice, audio, video, video note, audio/video documents.\n<b>Limits:</b> {{maxMb}} MB and {{maxMinutes}} minutes.\n<b>Outputs:</b> text in chat, TXT, JSON, SQL, SRT, VTT.\n\n<b>Notes:</b>\n• Private chats only.\n• You can cancel any job with the cancel button.\n• Results are kept for 24 hours so you can request another format without reprocessing.\n\n<b>Commands:</b>\n/start — start\n/settings — settings\n/account — usage and quota\n/cancel — cancel the current job\n/help — this message"
+    "body": "Send a voice note, audio, video, or any file containing audio, and I will transcribe it.\n\n<b>Supported:</b> voice, audio, video, video note, audio/video documents.\n<b>Limits:</b> {{maxMb}} MB and {{maxMinutes}} minutes.\n<b>Outputs:</b> text in chat, TXT, JSON, SQL, SRT, VTT.\n\n<b>Notes:</b>\n• Private chats only.\n• Choose the transcription language (or auto-detect) from the buttons shown after each file.\n• You can cancel any job with the cancel button.\n• Results are kept for 24 hours so you can request another format without reprocessing.\n\n<b>Commands:</b>\n/start — start\n/settings — settings\n/account — usage and quota\n/cancel — cancel the current job\n/help — this message"
   },
   "settings": {
     "title": "⚙️ Settings",
     "language": "Language",
     "outputFormat": "Default output format",
+    "asrLanguage": "Default transcription language",
+    "chooseAsrLanguage": "Choose the transcription language:",
     "account": "Account",
     "freeAttempts": "Free attempts left",
     "dailyUsed": "Used today",

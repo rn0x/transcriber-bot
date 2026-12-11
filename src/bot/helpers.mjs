@@ -78,11 +78,16 @@ export function parseCallbackData(data) {
   const raw = String(data ?? '');
   if (raw.length > 64) return null;
   if (/^lang:(ar|en)$/.test(raw)) return { type: 'lang', language: raw.slice(5) };
-  if (/^settings:(language|format)$/.test(raw)) return { type: 'settings', action: raw.slice(9) };
+  if (/^settings:(language|format|asr)$/.test(raw)) return { type: 'settings', action: raw.slice(9) };
   if (/^settings:setlang:(ar|en)$/.test(raw)) return { type: 'settings', action: 'setlang', value: raw.split(':')[2] };
   if (/^settings:setformat:(text|txt|json|sql|srt|vtt)$/.test(raw)) {
     return { type: 'settings', action: 'setformat', value: raw.split(':')[2] };
   }
+  if (/^settings:setasr:(auto|ar|en|fr|de|it|es|pt|el|nl|pl|zh|ja|ko|vi)$/.test(raw)) {
+    return { type: 'settings', action: 'setasr', value: raw.split(':')[2] };
+  }
+  const pickMatch = /^picklang:([a-f0-9]{16}):(auto|ar|en|fr|de|it|es|pt|el|nl|pl|zh|ja|ko|vi)$/.exec(raw);
+  if (pickMatch) return { type: 'picklang', token: pickMatch[1], language: pickMatch[2] };
   if (/^sub:check$/.test(raw)) return { type: 'sub' };
   const formatMatch = /^fmt:([A-Za-z0-9_-]{6,64}):(text|txt|json|sql|srt|vtt)$/.exec(raw);
   if (formatMatch) return { type: 'fmt', jobId: formatMatch[1], format: formatMatch[2] };

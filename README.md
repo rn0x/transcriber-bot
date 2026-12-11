@@ -24,6 +24,7 @@ generated from `assets/social-preview.html`). To activate it on GitHub, open
 
 - تفريغ عربي/إنجليزي محلي بسرعة ≈8–11× الزمن الحقيقي على CPU (موديل nano Q8_0).
 - Voice، Audio، Video، Video Note، وملفات الصوت/الفيديو والمحوّلة.
+- اختيار لغة التفريغ عند كل ملف: Auto أو العربية/الإنجليزية/الصينية وغيرها (14 لغة).
 - طابور دائم في SQLite + p-queue، استعادة بعد إعادة التشغيل، وإلغاء فوري.
 - حصة مجانية (`FREE_ATTEMPTS`) ثم بوابة اشتراك بقنوات قابلة للإدارة.
 - حصة يومية للمشتركين بالدقائق (`DAILY_MINUTES`) وVIP بلا حد.
@@ -240,6 +241,17 @@ ASR الحقيقي يستخدم `test/fixtures/jfk.wav` وموديل nano.
 /logs                   آخر الأحداث
 ```
 
+### لغة التفريغ
+
+بعد إرسال أي Voice/Audio/Video/ملف تظهر أزرار اختيار اللغة قبل بدء المعالجة:
+
+- **كشف تلقائي** — 14 لغة
+- العربية، الإنجليزية، الصينية، اليابانية، الكورية، الفرنسية، الألمانية،
+  الإسبانية، الإيطالية، البرتغالية، اليونانية، الهولندية، البولندية، الفيتنامية
+
+يمكنك تحديد لغة افتراضية من `/settings`، لكن الاختيار يظهر لكل ملف على حدة.
+المدير يمكنه تغيير الافتراضي العام عبر `/set asr_language auto`.
+
 ### الصيغ والمخرجات
 
 - `text`: النص داخل المحادثة مقسمًا على حدود الجمل (≤3800 حرف) مع «جزء 1/N».
@@ -310,6 +322,9 @@ docker compose up -d --no-build
 - Auto language detection across 14 languages, or an explicit `asr_language`
   (`ar`, `en`, `zh`, `ja`, ...).
 - Voice, audio, video, video notes, forwarded media, and audio/video documents.
+- Per-file language picker: Auto or 14 languages (Arabic, English, Chinese,
+  Japanese, Korean, French, German, Spanish, Italian, Portuguese, Greek, Dutch,
+  Polish, Vietnamese).
 - Persistent SQLite job queue, restart recovery, immediate cancellation.
 - Free attempts → subscription gate; daily minute quota for subscribers; VIP
   unlimited.
@@ -423,6 +438,18 @@ and a 100-job RSS soak test. Latest result: **54/54 passing**.
 
 The Docker image was built and verified: both models load on Linux CPU, and
 real inference inside the image produced the correct JFK text (11s → 2.6s).
+
+### Transcription language
+
+After you send any voice/audio/video/file, the bot shows language buttons before
+processing starts:
+
+- **Auto detect** — 14 languages
+- Arabic, English, Chinese, Japanese, Korean, French, German, Spanish, Italian,
+  Portuguese, Greek, Dutch, Polish, Vietnamese
+
+You can set a default in `/settings`; the picker still appears for every file.
+Admins can change the global default with `/set asr_language auto`.
 
 ### Output formats
 

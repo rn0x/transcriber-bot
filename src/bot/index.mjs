@@ -12,6 +12,7 @@ import { createJobsService } from '../services/jobs.mjs';
 import { createRateLimiter } from '../services/rate-limit.mjs';
 import { createBroadcastService } from '../services/broadcast.mjs';
 import { createCleanupService } from '../services/cleanup.mjs';
+import { createMediaPicker } from '../services/media-picker.mjs';
 import { createAdminNotifier } from './helpers.mjs';
 import { createAuthMiddleware } from './middlewares/auth.mjs';
 import { createDedupeMiddleware } from './middlewares/dedupe.mjs';
@@ -79,6 +80,7 @@ export async function createBot({ config, db, logger, i18n, overrides = {} }) {
     config,
   });
   const cleanup = createCleanupService({ db, config, logger, subscription, rateLimiter });
+  const mediaPicker = createMediaPicker({ logger });
 
   installErrorHandler(bot, { logger, i18n });
   bot.use(async (ctx, next) => {
@@ -126,6 +128,7 @@ export async function createBot({ config, db, logger, i18n, overrides = {} }) {
     logger,
     audit,
     config,
+    mediaPicker,
   });
   registerCallbackHandlers(bot, {
     jobs,
@@ -135,6 +138,8 @@ export async function createBot({ config, db, logger, i18n, overrides = {} }) {
     logger,
     admin,
     startHandlers,
+    config,
+    mediaPicker,
   });
 
   try {
@@ -151,6 +156,7 @@ export async function createBot({ config, db, logger, i18n, overrides = {} }) {
   }
 
   await jobs.recover();
+  mediaPicker.start();
   if (overrides.background !== false) {
     cleanup.start();
     broadcast.start();
@@ -158,6 +164,7 @@ export async function createBot({ config, db, logger, i18n, overrides = {} }) {
 
   async function shutdown({ timeoutMs = 12_000 } = {}) {
     logger.info('shutting down bot services');
+    mediaPicker.stop();
     cleanup.stop();
     broadcast.stop();
     jobs.pause();

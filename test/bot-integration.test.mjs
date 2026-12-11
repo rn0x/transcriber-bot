@@ -144,13 +144,45 @@ async function setup(t) {
     return { id, is_bot: false, first_name: `User${id}`, language_code: 'ar' };
   }
 
+  async function pickLanguage(from, code = 'auto') {
+    const prompt = [...mock.messages]
+      .reverse()
+      .find(
+        (message) =>
+          message.chat?.id === from.id &&
+          (message.reply_markup?.inline_keyboard ?? [])
+            .flat()
+            .some((button) => String(button.callback_data ?? '').startsWith('picklang:')),
+      );
+    assert.ok(prompt, 'language picker should be sent');
+    const button = (prompt.reply_markup.inline_keyboard ?? [])
+      .flat()
+      .find((item) => String(item.callback_data ?? '').endsWith(`:${code}`));
+    assert.ok(button, `language button ${code} should exist`);
+    await sendCallback(button.callback_data, from, prompt);
+    return prompt;
+  }
+
   t.after(async () => {
     await shutdown({ timeoutMs: 2000 }).catch(() => {});
     mock.close();
     db.close();
   });
 
-  return { mock, config, db, i18n, bot, services, send, sendCommand, sendCallback, voiceMessage, user };
+  return {
+    mock,
+    config,
+    db,
+    i18n,
+    bot,
+    services,
+    send,
+    sendCommand,
+    sendCallback,
+    pickLanguage,
+    voiceMessage,
+    user,
+  };
 }
 
 async function waitForJob(db, predicate = 'status = \'done\'', timeoutMs = 20_000) {
@@ -164,12 +196,14 @@ async function waitForJob(db, predicate = 'status = \'done\'', timeoutMs = 20_00
 }
 
 test('voice message is transcribed locally and consumes exactly one free attempt', { timeout: 60_000 }, async (t) => {
-  const { mock, db, services, send, sendCallback, voiceMessage, user } = await setup(t);
+  const { mock, db, services, send, sendCallback, pickLanguage, voiceMessage, user } = await setup(t);
   const from = user(1);
   await send(voiceMessage(), from);
+  await pickLanguage(from, 'en');
   const job = await waitForJob(db);
   assert.equal(job.status, 'done');
   assert.equal(job.user_id, 1);
+  assert.equal(job.asr_language, 'en');
   assert.equal(job.cache_hit, 0);
   const fresh = services.users.getUser(1);
   assert.equal(fresh.free_used, 1);
@@ -185,9 +219,10 @@ test('voice message is transcribed locally and consumes exactly one free attempt
 });
 
 test('a cached file is delivered again without consuming another attempt', { timeout: 60_000 }, async (t) => {
-  const { mock, db, services, send, voiceMessage, user } = await setup(t);
+  const { mock, db, services, send, pickLanguage, voiceMessage, user } = await setup(t);
   const from = user(1);
   await send(voiceMessage('cache-unique'), from);
+  await pickLanguage(from, 'auto');
   await waitForJob(db);
   const before = services.users.getUser(1).free_used;
   await new Promise((resolve) => setTimeout(resolve, 2200));
@@ -224,9 +259,10 @@ test('the subscription gate blocks non-members and the retry button verifies mem
 });
 
 test('the same file is not processed twice concurrently', { timeout: 60_000 }, async (t) => {
-  const { db, services, send, voiceMessage, user } = await setup(t);
+  const { db, services, send, pickLanguage, voiceMessage, user } = await setup(t);
   const from = user(6);
   await send(voiceMessage('repeat-unique'), from);
+  await pickLanguage(from, 'auto');
   await waitForJob(db);
   db.prepare("UPDATE jobs SET status = 'queued' WHERE id = ?").run(
     db.prepare('SELECT id FROM jobs LIMIT 1').get().id,
@@ -280,7 +316,7 @@ test('rapid messages trigger rate limiting and end in an automatic ban', { timeo
 });
 
 test('admin commands are protected and callback actions reject non-owners', { timeout: 30_000 }, async (t) => {
-  const { mock, db, services, send, sendCommand, sendCallback, voiceMessage, user } = await setup(t);
+  const { mock, db, services, send, sendCommand, sendCallback, pickLanguage, voiceMessage, user } = await setup(t);
   await sendCommand('/admin', user(4));
   assert.ok(
     mock.messages.some((message) => message.chat?.id === 4 && String(message.text).includes('للمديرين فقط')),
@@ -294,6 +330,7 @@ test('admin commands are protected and callback actions reject non-owners', { ti
   );
 
   await send(voiceMessage('owner-unique'), user(1));
+  await pickLanguage(user(1), 'auto');
   const job = await waitForJob(db);
   await sendCallback(`fmt:${job.id}:sql`, user(5));
   const answer = mock.callsOf('answerCallbackQuery').find((call) => /ليست لك/.test(String(call.body?.text ?? '')));

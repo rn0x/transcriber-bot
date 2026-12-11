@@ -71,12 +71,12 @@ export function createJobsService({
   const insertJob = db.prepare(`
     INSERT INTO jobs (
       id, user_id, chat_id, message_id, status, stage, file_unique_id, file_id,
-      file_name, mime_type, size_bytes, duration_sec, output_format, progress,
-      priority, created_at, updated_at
+      file_name, mime_type, size_bytes, duration_sec, output_format, asr_language,
+      progress, priority, created_at, updated_at
     ) VALUES (
       @id, @user_id, @chat_id, @message_id, 'queued', NULL, @file_unique_id, @file_id,
-      @file_name, @mime_type, @size_bytes, @duration_sec, @output_format, 0,
-      @priority, @created_at, @updated_at
+      @file_name, @mime_type, @size_bytes, @duration_sec, @output_format, @asr_language,
+      0, @priority, @created_at, @updated_at
     )
   `);
   const getJob = db.prepare('SELECT * FROM jobs WHERE id = ?');
@@ -148,7 +148,7 @@ export function createJobsService({
     }
   }
 
-  function enqueue({ user, chatId, messageId, media: descriptor, outputFormat }) {
+  function enqueue({ user, chatId, messageId, media: descriptor, outputFormat, asrLanguage = null }) {
     checkQueueCapacity();
     const active = activeForUser.get(user.id);
     if (active) {
@@ -182,6 +182,7 @@ export function createJobsService({
       size_bytes: descriptor.size,
       duration_sec: descriptor.duration || null,
       output_format: outputFormat,
+      asr_language: asrLanguage,
       priority: isAdmin ? -100 : 0,
       created_at: now,
       updated_at: now,
@@ -415,6 +416,7 @@ export function createJobsService({
     const controller = new AbortController();
     controllers.set(job.id, controller);
     const language = user.language ?? 'ar';
+    const asrLanguage = job.asr_language || user.asr_language || settings.get('asr_language');
     const reporter = new ProgressReporter({
       api,
       job,
@@ -488,7 +490,7 @@ export function createJobsService({
       const result = await transcriber.transcribeSegments(conversion.segments, {
         signal: controller.signal,
         accurate: Boolean(settings.get('accurate_mode')),
-        language: settings.get('asr_language'),
+        language: asrLanguage,
         onProgress: ({ segmentIndex, segmentCount, percent }) => {
           const overall = 30 + (percent / 100) * 62;
           reporter.update(overall, 'Transcribe', {
@@ -507,7 +509,7 @@ export function createJobsService({
       setStage.run('send', 96, nowIso(), job.id);
       const payload = formatter.payloadFromJob(
         { ...job, duration_sec: durationSec },
-        { ...result, durationSec, language: result.language ?? settings.get('asr_language') },
+        { ...result, durationSec, language: result.language ?? asrLanguage },
       );
       payload.processing_sec = result.processingSec;
       payload.truncated = result.truncated;

@@ -66,24 +66,27 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
    maintenance checks → rate limit.
 2. Media descriptor extracted from voice/audio/video/video_note/document.
    Early size/duration rejection.
-3. Result cache `(file_unique_id, user_id)` is checked first; a hit is sent
-   without consuming quota and without creating a job.
-4. Subscription gate runs only after free attempts are exhausted (unless
+3. The user is shown a per-file language picker (Auto + 14 languages) and the
+   job is created only after a choice. The pending selection is in-memory with a
+   10-minute TTL and a 200-entry cap.
+4. Result cache `(file_unique_id, user_id)` is checked first; a hit is sent
+   without consuming quota and without creating a job or language picker.
+5. Subscription gate runs only after free attempts are exhausted (unless
    admin/VIP). Membership checks are cached 10 minutes; job start forces a
    fresh check.
-5. Daily quota is checked for subscribed users (and VIPs are unlimited).
-6. Job row is inserted as `queued`; the bot sends one queue message, then
+6. Daily quota is checked for subscribed users (and VIPs are unlimited).
+7. Job row is inserted as `queued`; the bot sends one queue message, then
    starts the p-queue task (so `message_id` is always known before edits).
-7. Download streams straight to `data/tmp/<jobId>` with a hard byte cap.
-8. ffprobe validates magic bytes, audio stream, duration. ffmpeg converts to
+8. Download streams straight to `data/tmp/<jobId>` with a hard byte cap.
+9. ffprobe validates magic bytes, audio stream, duration. ffmpeg converts to
    16 kHz mono s16le WAV segments of 10 minutes.
-9. A reused worker thread loads the GGUF once, transcribes segments with
-   `backend=cpu`, `language=ASR_LANGUAGE` (default `ar`),
-   `transcriptStyle=clean`, `timestamps=word`, and returns text/segments/words.
-   The worker is recycled after `WORKER_RECYCLE_JOBS` tasks or after timeout.
-10. Timestamps are offset per segment and merged. Result is stored in the
+10. A reused worker thread loads the GGUF once, transcribes segments with
+    `backend=cpu`, the selected language (`auto` omits the prompt),
+    `transcriptStyle=clean`, `timestamps=word`, and returns text/segments/words.
+    The worker is recycled after `WORKER_RECYCLE_JOBS` tasks or after timeout.
+11. Timestamps are offset per segment and merged. Result is stored in the
     `results` table for 24h, delivered, then free_used/usage_daily are updated.
-11. Job directory is always deleted in `finally`.
+12. Job directory is always deleted in `finally`.
 
 ## Non-obvious decisions
 
@@ -110,11 +113,12 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
 - **One resident model.** `transcribe.mjs` keeps a single worker/model; switching
   between fast/accurate mode terminates the old worker. This fits the 16 GB
   CPU-only target.
-- **ASR language is configurable.** UI language and transcription language are
-  independent. The default is Arabic; an admin can set
-  `/set asr_language auto` (14-language detection) or an explicit code such as
-  `en`, `zh`, `ja`. Auto mode omits the language prompt because the literal
-  `"auto"` is not a valid transcribe.cpp language code.
+- **ASR language is chosen per file.** After a media message the bot shows an
+  Auto + 14-language inline picker; the chosen code is stored on the job and
+  overrides the user/global default. `/settings` stores a per-user default and
+  `/set asr_language auto` changes the global default. Auto mode omits the
+  language prompt because the literal `"auto"` is not a valid transcribe.cpp
+  language code.
 - **Graceful shutdown requeues.** After a 12s drain, processing jobs are set back
   to `queued` in SQLite so the next start recovers them. On startup, every
   `processing` row is considered orphaned and requeued (single-instance queue);

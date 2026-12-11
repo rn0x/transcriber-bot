@@ -1,10 +1,9 @@
-import { AppError } from '../../utils/errors.mjs';
 import { formatDuration } from '../../utils/text.mjs';
-import { getMediaDescriptor, queueEstimate, sendSubscriptionPrompt } from '../helpers.mjs';
-import { cancelKeyboard } from '../keyboards/index.mjs';
+import { getMediaDescriptor, sendSubscriptionPrompt } from '../helpers.mjs';
+import { languagePickKeyboard } from '../keyboards/index.mjs';
 
 export function registerMediaHandlers(bot, deps) {
-  const { jobs, users, quota, subscription, settings, rateLimiter, i18n, logger, audit, config } = deps;
+  const { jobs, users, quota, subscription, settings, rateLimiter, i18n, logger, audit, mediaPicker } = deps;
 
   function mediaLimitOptions() {
     return {
@@ -107,58 +106,30 @@ export function registerMediaHandlers(bot, deps) {
       return;
     }
 
-    let created;
+    const defaultAsr = user.asr_language || settings.get('asr_language');
+    const token = mediaPicker.put(user.id, {
+      chatId: ctx.chat.id,
+      descriptor,
+      outputFormat: user.output_format ?? 'text',
+    });
+
     try {
-      created = jobs.enqueue({
-        user,
-        chatId: ctx.chat.id,
-        messageId: null,
-        media: descriptor,
-        outputFormat: user.output_format ?? 'text',
+      await ctx.reply(i18n.t(language, 'languagePick.title'), {
+        parse_mode: 'HTML',
+        reply_markup: languagePickKeyboard(i18n, language, token, defaultAsr),
       });
     } catch (error) {
-      const languageNow = ctx.state.language;
-      if (error instanceof AppError && error.userKey?.startsWith('queue.')) {
-        await ctx.reply(i18n.t(languageNow, error.userKey), { parse_mode: 'HTML' });
-      } else if (error instanceof AppError && error.code === 'QUEUE_FULL') {
-        await ctx.reply(i18n.t(languageNow, 'queue.full', { max: config.maxQueue }), {
-          parse_mode: 'HTML',
-        });
-      } else {
-        logger.error({ err: error, userId: user.id }, 'failed to enqueue job');
-        await ctx.reply(i18n.t(languageNow, 'errors.generic', { errorId: 'enqueue' }), { parse_mode: 'HTML' });
-      }
+      logger.warn({ err: error, userId: user.id }, 'failed to send language picker');
       return;
     }
-
-    const { job } = created;
-    const position = Math.max(1, jobs.activeCount() + 1);
-    const estimate = queueEstimate({ position, durationSec: descriptor.duration, language });
-    let statusMessage;
-    try {
-      statusMessage = await ctx.reply(
-        i18n.t(language, 'queue.queued', {
-          position,
-          estimate,
-        }),
-        {
-          parse_mode: 'HTML',
-          reply_markup: cancelKeyboard(i18n, language, job.id),
-        },
-      );
-      jobs.markMessage(job.id, statusMessage.message_id);
-    } catch (error) {
-      logger.warn({ err: error, jobId: job.id }, 'failed to send queued message');
-    }
-    created.start();
-    audit.record(user.id, 'job_enqueued', job.id, {
+    audit.record(user.id, 'media_language_prompt', token, {
       kind: descriptor.kind,
       size: descriptor.size,
       duration: descriptor.duration,
     });
     logger.info(
-      { jobId: job.id, userId: user.id, kind: descriptor.kind, size: descriptor.size, duration: descriptor.duration },
-      'job enqueued',
+      { userId: user.id, kind: descriptor.kind, size: descriptor.size, duration: descriptor.duration },
+      'language picker sent',
     );
   });
 }

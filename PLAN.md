@@ -74,16 +74,16 @@ docs (16 kHz mono PCM, `transcriptStyle`, `timestamps`, 14 languages).
 
 - `users`: id PK, username, first_name, language (`ar|en`), is_admin,
   is_banned, free_used, bonus_attempts, is_vip, daily_minutes (nullable
-  override), output_format, muted_until, created_at, last_seen_at. Indexes:
-  username, last_seen, banned.
+  override), output_format, asr_language (nullable per-user default),
+  muted_until, created_at, last_seen_at. Indexes: username, last_seen, banned.
 - `admins`: user_id PK, added_by, created_at. Union with `ADMIN_IDS`.
 - `channels`: id PK, chat_id UNIQUE, username, title, invite_link, enabled,
   require_all, last_error, last_checked_at, created_at. Index: enabled.
 - `jobs`: id (UUID) PK, user_id FK, chat_id, message_id, status
   (`queued|processing|done|failed|cancelled`), stage, file_unique_id, file_id,
-  file_name, mime_type, size_bytes, duration_sec, output_format, progress,
-  priority, attempts, error_code, error_detail, cancel_requested, cache_hit,
-  model, speed, created_at, updated_at, started_at, finished_at.
+  file_name, mime_type, size_bytes, duration_sec, output_format, asr_language,
+  progress, priority, attempts, error_code, error_detail, cancel_requested,
+  cache_hit, model, speed, created_at, updated_at, started_at, finished_at.
   Indexes: (user_id,status), (status,updated_at), file_unique_id, created_at.
 - `usage_daily`: (user_id, day) PK, seconds, jobs. Index: day.
 - `results`: (file_unique_id, user_id) PK, job_id, payload_json, created_at,

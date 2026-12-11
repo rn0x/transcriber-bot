@@ -38,7 +38,20 @@ export function settingsKeyboard(i18n, language) {
   return new InlineKeyboard()
     .text(i18n.t(language, 'start.buttons.language'), 'settings:language')
     .row()
-    .text(i18n.t(language, 'start.buttons.format'), 'settings:format');
+    .text(i18n.t(language, 'start.buttons.format'), 'settings:format')
+    .row()
+    .text(i18n.t(language, 'settings.asrLanguage'), 'settings:asr');
+}
+
+export function asrLanguageKeyboard(i18n, language, current) {
+  const keyboard = new InlineKeyboard();
+  const codes = ['auto', 'ar', 'en', 'zh', 'ja', 'ko', 'fr', 'de', 'es', 'it', 'pt', 'el', 'nl', 'pl', 'vi'];
+  codes.forEach((code, index) => {
+    const label = i18n.t(language, `asrLanguages.${code}`);
+    keyboard.text(`${code === current ? '✅ ' : ''}${label}`, `settings:setasr:${code}`);
+    if (index % 2 === 1) keyboard.row();
+  });
+  return keyboard;
 }
 
 export function cancelKeyboard(i18n, language, jobId) {
@@ -54,6 +67,17 @@ export function subscriptionKeyboard(i18n, language, check) {
     }
   }
   keyboard.text(i18n.t(language, 'subscription.check'), 'sub:check');
+  return keyboard;
+}
+
+export function languagePickKeyboard(i18n, language, token, current = 'auto') {
+  const keyboard = new InlineKeyboard();
+  const codes = ['auto', 'ar', 'en', 'zh', 'ja', 'ko', 'fr', 'de', 'es', 'it', 'pt', 'el', 'nl', 'pl', 'vi'];
+  codes.forEach((code, index) => {
+    const label = i18n.t(language, `asrLanguages.${code}`);
+    keyboard.text(`${code === current ? '✅ ' : ''}${label}`, `picklang:${token}:${code}`);
+    if (index % 2 === 1) keyboard.row();
+  });
   return keyboard;
 }
 

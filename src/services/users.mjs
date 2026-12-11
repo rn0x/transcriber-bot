@@ -2,6 +2,24 @@ import { nowIso } from '../utils/time.mjs';
 
 const LANGUAGES = new Set(['ar', 'en']);
 const FORMATS = new Set(['text', 'txt', 'json', 'sql', 'srt', 'vtt']);
+export const ASR_LANGUAGES = Object.freeze([
+  'auto',
+  'ar',
+  'en',
+  'fr',
+  'de',
+  'it',
+  'es',
+  'pt',
+  'el',
+  'nl',
+  'pl',
+  'zh',
+  'ja',
+  'ko',
+  'vi',
+]);
+const ASR_LANGUAGE_SET = new Set(ASR_LANGUAGES);
 
 export function detectLanguage(from, fallback = 'ar') {
   const code = String(from?.language_code ?? '').toLowerCase();
@@ -27,6 +45,7 @@ export function createUsersService(db, config) {
   const deleteAdmin = db.prepare('DELETE FROM admins WHERE user_id = ?');
   const updateLanguage = db.prepare('UPDATE users SET language = ? WHERE id = ?');
   const updateFormat = db.prepare('UPDATE users SET output_format = ? WHERE id = ?');
+  const updateAsrLanguage = db.prepare('UPDATE users SET asr_language = ? WHERE id = ?');
   const updateBan = db.prepare('UPDATE users SET is_banned = ?, muted_until = NULL WHERE id = ?');
   const updateMute = db.prepare('UPDATE users SET muted_until = ? WHERE id = ?');
   const updateVip = db.prepare('UPDATE users SET is_vip = ? WHERE id = ?');
@@ -110,6 +129,13 @@ export function createUsersService(db, config) {
     updateFormat.run(format, userId);
   }
 
+  function setAsrLanguage(userId, language) {
+    if (language !== null && !ASR_LANGUAGE_SET.has(language)) {
+      throw new Error('Unsupported ASR language');
+    }
+    updateAsrLanguage.run(language, userId);
+  }
+
   function setBanned(userId, banned) {
     updateBan.run(banned ? 1 : 0, userId);
   }
@@ -173,6 +199,7 @@ export function createUsersService(db, config) {
     removeAdmin,
     setLanguage,
     setOutputFormat,
+    setAsrLanguage,
     setBanned,
     mute,
     setVip,
@@ -186,5 +213,6 @@ export function createUsersService(db, config) {
     adminIds,
     languages: LANGUAGES,
     formats: FORMATS,
+    asrLanguages: ASR_LANGUAGES,
   };
 }

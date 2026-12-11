@@ -1,8 +1,9 @@
-import { parseCallbackData, sendSubscriptionPrompt } from '../helpers.mjs';
-import { subscriptionKeyboard } from '../keyboards/index.mjs';
+import { AppError } from '../../utils/errors.mjs';
+import { parseCallbackData, queueEstimate, sendSubscriptionPrompt } from '../helpers.mjs';
+import { cancelKeyboard } from '../keyboards/index.mjs';
 
 export function registerCallbackHandlers(bot, deps) {
-  const { jobs, subscription, users, i18n, logger, admin } = deps;
+  const { jobs, subscription, users, i18n, logger, admin, config, mediaPicker } = deps;
   const startHandlers = deps.startHandlers;
 
   bot.on('callback_query:data', async (ctx) => {
@@ -22,6 +23,73 @@ export function registerCallbackHandlers(bot, deps) {
     }
     if (parsed.type === 'settings') {
       await startHandlers.handleSettingsCallback(ctx, parsed);
+      return;
+    }
+    if (parsed.type === 'picklang') {
+      const user = users.getUser(ctx.from.id);
+      const language = user?.language ?? 'ar';
+      const picked = mediaPicker.take(parsed.token, ctx.from.id);
+      if (!picked.ok) {
+        const key = picked.reason === 'not_owner' ? 'errors.notOwner' : 'languagePick.expired';
+        await ctx.answerCallbackQuery({ text: i18n.t(language, key), show_alert: true });
+        return;
+      }
+      if (!user || user.is_banned) {
+        await ctx.answerCallbackQuery({ text: i18n.t(language, 'errors.banned'), show_alert: true });
+        return;
+      }
+      const selectedLabel = i18n.t(language, `asrLanguages.${parsed.language}`);
+      await ctx.answerCallbackQuery({
+        text: i18n.t(language, 'languagePick.selected', { language: selectedLabel }),
+      });
+      const promptMessageId = ctx.callbackQuery.message?.message_id;
+      try {
+        const created = jobs.enqueue({
+          user,
+          chatId: picked.item.chatId,
+          messageId: promptMessageId ?? null,
+          media: picked.item.descriptor,
+          outputFormat: user.output_format ?? 'text',
+          asrLanguage: parsed.language,
+        });
+        const { job } = created;
+        const position = Math.max(1, jobs.activeCount() + 1);
+        const estimate = queueEstimate({
+          position,
+          durationSec: picked.item.descriptor.duration,
+          language,
+        });
+        const queuedText = i18n.t(language, 'queue.queued', { position, estimate });
+        let statusMessageId = promptMessageId;
+        try {
+          await ctx.editMessageText(queuedText, {
+            parse_mode: 'HTML',
+            reply_markup: cancelKeyboard(i18n, language, job.id),
+          });
+        } catch {
+          const statusMessage = await ctx.reply(queuedText, {
+            parse_mode: 'HTML',
+            reply_markup: cancelKeyboard(i18n, language, job.id),
+          });
+          statusMessageId = statusMessage.message_id;
+        }
+        jobs.markMessage(job.id, statusMessageId);
+        created.start();
+        logger.info(
+          { jobId: job.id, userId: user.id, asrLanguage: parsed.language },
+          'job enqueued after language selection',
+        );
+      } catch (error) {
+        let text = i18n.t(language, 'errors.generic', { errorId: 'enqueue' });
+        if (error instanceof AppError && error.userKey?.startsWith('queue.')) {
+          text = i18n.t(language, error.userKey);
+        } else if (error instanceof AppError && error.code === 'QUEUE_FULL') {
+          text = i18n.t(language, 'queue.full', { max: config.maxQueue });
+        } else {
+          logger.error({ err: error, userId: user.id }, 'failed to enqueue picked job');
+        }
+        await ctx.editMessageText(text, { parse_mode: 'HTML', reply_markup: undefined }).catch(() => {});
+      }
       return;
     }
     if (parsed.type === 'sub') {

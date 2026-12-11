@@ -1,5 +1,6 @@
 import { formatDuration } from '../../utils/text.mjs';
 import {
+  asrLanguageKeyboard,
   languageKeyboard,
   mainReplyKeyboard,
   settingsFormatKeyboard,
@@ -12,11 +13,13 @@ export function registerStartHandlers(bot, deps) {
   async function sendSettings(ctx, { edit = false } = {}) {
     const user = users.getUser(ctx.from.id);
     const language = user.language;
+    const effectiveAsr = user.asr_language || settings.get('asr_language');
     const text = [
       `<b>${i18n.t(language, 'settings.title')}</b>`,
       '',
       `${i18n.t(language, 'settings.language')}: <b>${i18n.t(language, `languages.${language}`)}</b>`,
       `${i18n.t(language, 'settings.outputFormat')}: <b>${i18n.t(language, `formats.${user.output_format}`)}</b>`,
+      `${i18n.t(language, 'settings.asrLanguage')}: <b>${i18n.t(language, `asrLanguages.${effectiveAsr}`)}</b>`,
     ].join('\n');
     const options = { parse_mode: 'HTML', reply_markup: settingsKeyboard(i18n, language) };
     if (edit) {
@@ -168,6 +171,7 @@ export function registerStartHandlers(bot, deps) {
   async function handleSettingsCallback(ctx, parsed) {
     const user = users.getUser(ctx.from.id);
     const language = user.language;
+    const effectiveAsr = user.asr_language || settings.get('asr_language');
     if (parsed.action === 'language') {
       await ctx
         .editMessageText(i18n.t(language, 'settings.chooseLanguage'), {
@@ -186,6 +190,24 @@ export function registerStartHandlers(bot, deps) {
             reply_markup: settingsFormatKeyboard(i18n, language, user.output_format),
           }),
         );
+      return;
+    }
+    if (parsed.action === 'asr') {
+      await ctx
+        .editMessageText(i18n.t(language, 'settings.chooseAsrLanguage'), {
+          reply_markup: asrLanguageKeyboard(i18n, language, effectiveAsr),
+        })
+        .catch(() =>
+          ctx.reply(i18n.t(language, 'settings.chooseAsrLanguage'), {
+            reply_markup: asrLanguageKeyboard(i18n, language, effectiveAsr),
+          }),
+        );
+      return;
+    }
+    if (parsed.action === 'setasr') {
+      users.setAsrLanguage(ctx.from.id, parsed.value);
+      await ctx.answerCallbackQuery({ text: i18n.t(language, 'settings.saved').replace(/<[^>]+>/g, '') });
+      await sendSettings(ctx, { edit: true });
       return;
     }
     if (parsed.action === 'setlang') {
