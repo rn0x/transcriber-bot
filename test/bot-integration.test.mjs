@@ -255,6 +255,16 @@ test('a second file within 30s gets a clear wait message without a violation', {
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 11').get().n, 1);
 });
 
+test('start followed by a reply-keyboard language button is not rate limited', { timeout: 20_000 }, async (t) => {
+  const { db, send, sendCommand, user } = await setup(t);
+  const from = user(12);
+  await sendCommand('/start', from);
+  await send({ text: '🌐 العربية' }, from);
+  const violations = db.prepare('SELECT COUNT(*) AS n FROM rate_violations WHERE user_id = 12').get().n;
+  assert.equal(violations, 0, 'UI navigation must not count as spam');
+  assert.equal(db.prepare('SELECT language FROM users WHERE id = 12').get().language, 'ar');
+});
+
 test('the subscription gate blocks non-members and the retry button verifies membership', { timeout: 60_000 }, async (t) => {
   const { mock, db, services, send, sendCallback, voiceMessage, user } = await setup(t);
   const from = user(2);
@@ -313,10 +323,10 @@ test('subscribed users are blocked when the daily minute quota is insufficient',
 });
 
 test('rapid messages trigger rate limiting and end in an automatic ban', { timeout: 30_000 }, async (t) => {
-  const { db, sendCommand, user } = await setup(t);
+  const { db, send, user } = await setup(t);
   const from = user(3);
   for (let index = 0; index < 4; index += 1) {
-    await sendCommand('/start', from);
+    await send({ text: 'hello' }, from);
   }
   const muted = db.prepare('SELECT muted_until, is_banned FROM users WHERE id = 3').get();
   assert.ok(muted.muted_until > Date.now(), 'third violation should mute for 10 minutes');
@@ -324,14 +334,14 @@ test('rapid messages trigger rate limiting and end in an automatic ban', { timeo
   // Simulate each 10-minute mute expiring; the 10th violation bans the user.
   for (let index = 0; index < 7; index += 1) {
     db.prepare('UPDATE users SET muted_until = NULL WHERE id = 3').run();
-    await sendCommand('/start', from);
+    await send({ text: 'hello' }, from);
   }
   const row = db.prepare('SELECT is_banned FROM users WHERE id = 3').get();
   assert.equal(row.is_banned, 1);
   const violations = db.prepare('SELECT COUNT(*) AS n FROM rate_violations WHERE user_id = 3').get().n;
   assert.equal(violations, 10);
   // The remaining burst (20 messages total) is blocked without quota use.
-  for (let index = 0; index < 9; index += 1) await sendCommand('/start', from);
+  for (let index = 0; index < 9; index += 1) await send({ text: 'hello' }, from);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 3').get().n, 0);
   assert.equal(db.prepare('SELECT free_used FROM users WHERE id = 3').get().free_used, 0);
 });
