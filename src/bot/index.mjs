@@ -159,6 +159,7 @@ export async function createBot({ config, db, logger, i18n, overrides = {} }) {
   async function shutdown({ timeoutMs = 12_000 } = {}) {
     logger.info('shutting down bot services');
     cleanup.stop();
+    broadcast.stop();
     jobs.pause();
     await jobs.drain(timeoutMs).catch((error) => logger.warn({ err: error }, 'job drain failed'));
     await broadcast.waitForIdle(2_000).catch(() => {});

@@ -8,6 +8,7 @@ export function createCleanupService({ db, config, logger, subscription, rateLim
   const activeJobs = db.prepare("SELECT id FROM jobs WHERE status IN ('queued', 'processing')");
   const deleteExpiredResults = db.prepare('DELETE FROM results WHERE expires_at < ?');
   const deleteOldRateViolations = db.prepare('DELETE FROM rate_violations WHERE created_at < ?');
+  const deleteOldAudit = db.prepare('DELETE FROM audit_log WHERE created_at < ?');
   let tempTimer = null;
   let memoryTimer = null;
   let running = false;
@@ -33,6 +34,7 @@ export function createCleanupService({ db, config, logger, subscription, rateLim
       stats.violations = deleteOldRateViolations.run(
         new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
       ).changes;
+      stats.audit = deleteOldAudit.run(new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()).changes;
       subscription.cleanExpiredCache();
       rateLimiter.cleanup();
 

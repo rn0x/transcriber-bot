@@ -93,7 +93,7 @@ async function main() {
     }, 15_000);
     force.unref?.();
     try {
-      await bot.stop();
+      await bot.stop().catch((error) => logger.warn({ err: error }, 'bot.stop failed'));
       await shutdown({ timeoutMs: 10_000 });
       await writeHeartbeat(config.heartbeatFile, { pid: process.pid, startedAt, updatedAt: nowIso(), status: 'stopped' });
     } catch (error) {

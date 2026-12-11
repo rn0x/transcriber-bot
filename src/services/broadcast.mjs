@@ -55,6 +55,7 @@ export function createBroadcastService({ db, api, users, i18n, logger, config })
 
   const gate = new RateGate(config.broadcastRate);
   let running = false;
+  let intervalTimer = null;
 
   function adminLanguage(adminId) {
     try {
@@ -184,11 +185,16 @@ export function createBroadcastService({ db, api, users, i18n, logger, config })
 
   function start(intervalMs = 30_000) {
     runPending().catch((error) => logger.error({ err: error }, 'initial broadcast run failed'));
-    const timer = setInterval(() => {
+    intervalTimer = setInterval(() => {
       runPending().catch((error) => logger.error({ err: error }, 'broadcast timer failed'));
     }, intervalMs);
-    timer.unref?.();
-    return timer;
+    intervalTimer.unref?.();
+    return intervalTimer;
+  }
+
+  function stop() {
+    if (intervalTimer) clearInterval(intervalTimer);
+    intervalTimer = null;
   }
 
   function get(id) {
@@ -202,5 +208,5 @@ export function createBroadcastService({ db, api, users, i18n, logger, config })
     }
   }
 
-  return { create, runPending, start, cancel, get, waitForIdle };
+  return { create, runPending, start, stop, cancel, get, waitForIdle };
 }

@@ -477,6 +477,7 @@ export function createAdminHandlers(deps) {
         await ctx.reply(i18n.t(ctx.state.language, 'admin.broadcast.already', { id: created.broadcast.id }), {
           parse_mode: 'HTML',
         });
+        broadcast.runPending().catch((error) => logger.error({ err: error }, 'broadcast resume failed'));
         return;
       }
       audit.record(ctx.from.id, 'admin_broadcast', String(created.broadcast.id), {
