@@ -42,7 +42,8 @@ export function registerStartHandlers(bot, deps) {
       subscriptionText = i18n.t(language, 'common.none');
     } else {
       const check = await subscription.check(user.id).catch(() => ({ ok: false, unavailable: true }));
-      if (check.unavailable) subscriptionText = i18n.t(language, 'common.notAvailable');
+      if (check.noChannels) subscriptionText = i18n.t(language, 'subscription.noChannels');
+      else if (check.unavailable) subscriptionText = i18n.t(language, 'common.notAvailable');
       else subscriptionText = i18n.t(language, check.ok ? 'settings.subscribed' : 'settings.notSubscribed');
     }
     const text = i18n.t(language, 'settings.status', {
