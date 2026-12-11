@@ -216,13 +216,19 @@
   "admin": {
     "panel": "🛠 <b>Admin panel</b>\nChoose a section:",
     "denied": "This panel is for admins only.",
+    "help": {
+      "title": "🛠 <b>Admin commands</b>",
+      "body": "<b>Users:</b>\n/user [id|@username] — show a user profile\n/ban [id|@username] — ban a user\n/unban [id|@username] — unban a user\n/grant [id|@username] [count] — grant extra attempts\n/setquota [id|@username] [minutes|off] — set the daily quota\n/resetusage [id|@username] — reset today's usage\n/resetfree [id|@username] — reset free attempts\n/vip [id|@username] on|off — enable or disable VIP\n/mute [id|@username] [minutes] — mute temporarily\n/unmute [id|@username] — remove the mute\n/addadmin [id|@username] — promote to admin\n/deladmin [id|@username] — remove admin rights\n\n<b>Subscription channels:</b>\n/channels — list channels\n/addchannel [@username|id] [invite] — add a channel\n/delchannel [id] — delete a channel\n/togglechannel [id] — enable or disable\n/requireall [id] [on|off] — make a channel mandatory\n/testchannel [id] — test the bot's access\n\n<b>Settings and broadcast:</b>\n/stats — bot statistics\n/logs — recent events\n/set [key] [value] — change a setting\n/broadcast — broadcast a message to users"
+    },
     "stats": {
       "title": "📊 <b>Bot statistics</b>",
       "body": "Users: <b>{{users}}</b> (banned: {{banned}})\nJobs today: <b>{{jobs}}</b>\nMinutes today: <b>{{minutes}}</b>\nQueue: <b>{{queue}}</b>\nActive: <b>{{active}}</b>\nErrors today: <b>{{errors}}</b>\nAverage speed: <b>{{speed}}</b>\nMemory (RSS): <b>{{rss}}</b> MB"
     },
     "users": {
       "title": "👤 Users",
-      "prompt": "Send a user id or @username after /user, or use:\n/user 123456789\n/ban 123456789\n/unban 123456789\n/grant 123456789 5\n/setquota 123456789 180\n/resetusage 123456789",
+      "page": "Page {{page}} of {{pages}}",
+      "prompt": "Send a user id or @username, or use the commands below:",
+      "help": "<b>User management commands:</b>\n/user [id|@username] — show a user profile\n/ban [id|@username] — ban a user\n/unban [id|@username] — unban a user\n/grant [id|@username] [count] — grant extra attempts\n/setquota [id|@username] [minutes|off] — set the daily quota\n/resetusage [id|@username] — reset today's usage\n/resetfree [id|@username] — reset free attempts\n/vip [id|@username] on|off — enable or disable VIP\n/mute [id|@username] [minutes] — mute temporarily\n/unmute [id|@username] — remove the mute\n/addadmin [id|@username] — promote to admin\n/deladmin [id|@username] — remove admin rights\n\nFor every command: /adminhelp",
       "notFound": "User not found.",
       "profile": "👤 <b>User profile</b>\n\nID: <code>{{id}}</code>\nName: {{name}}\nUsername: {{username}}\nLanguage: {{language}}\nAdmin: {{admin}}\nBanned: {{banned}}\nVIP: {{vip}}\nFree attempts: {{freeUsed}} used, {{freeLeft}} left\nDaily quota: {{used}} / {{limit}}\nOutput format: {{format}}\nLast seen: {{lastSeen}}",
       "banned": "User banned.",
@@ -294,7 +300,9 @@
       "grant": "Grant attempt",
       "toggle": "Toggle",
       "test": "Test",
-      "remove": "Remove"
+      "remove": "Remove",
+      "prev": "Previous",
+      "next": "Next"
     }
   },
   "adminAlerts": {

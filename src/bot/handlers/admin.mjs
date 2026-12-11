@@ -5,6 +5,7 @@ import {
   adminPanelKeyboard,
   adminSettingsKeyboard,
   adminUserKeyboard,
+  adminUsersKeyboard,
   backKeyboard,
 } from '../keyboards/index.mjs';
 
@@ -207,6 +208,15 @@ export function createAdminHandlers(deps) {
   bot.command('admin', async (ctx) => {
     if (!requireAdmin(ctx)) return deny(ctx);
     await sendPanel(ctx);
+  });
+
+  bot.command('adminhelp', async (ctx) => {
+    if (!requireAdmin(ctx)) return deny(ctx);
+    const language = ctx.state.language;
+    await ctx.reply(`${i18n.t(language, 'admin.help.title')}\n\n${i18n.t(language, 'admin.help.body')}`, {
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+    });
   });
 
   bot.command('stats', async (ctx) => {
@@ -516,14 +526,25 @@ export function createAdminHandlers(deps) {
           await sendStats(ctx, { edit: true });
           return;
         case 'users': {
-          const recent = users.recent(10);
+          const pageSize = 10;
+          const total = users.stats().total;
+          const pages = Math.max(1, Math.ceil(total / pageSize));
+          const page = Math.min(pages, Math.max(1, Number(parsed.arg) || 1));
+          const recent = users.page((page - 1) * pageSize, pageSize);
           const list = recent
             .map((user) => `• <code>${user.id}</code> @${user.username ?? '-'} — ${user.is_banned ? '🚫' : '✅'}`)
             .join('\n');
           await sendOrEdit(
             ctx,
-            `${i18n.t(language, 'admin.users.title')}\n\n${list || i18n.t(language, 'common.none')}\n\n${i18n.t(language, 'admin.users.prompt')}`,
-            backKeyboard(i18n, language),
+            [
+              i18n.t(language, 'admin.users.title'),
+              i18n.t(language, 'admin.users.page', { page, pages }),
+              '',
+              list || i18n.t(language, 'common.none'),
+              '',
+              i18n.t(language, 'admin.users.help'),
+            ].join('\n'),
+            adminUsersKeyboard(i18n, language, page, pages),
             { edit: true },
           );
           return;

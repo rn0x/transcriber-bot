@@ -197,7 +197,7 @@ npm start
 
 ```bash
 npm run check     # node --check لكل الملفات
-npm test          # 60 اختبارًا: وحدات + تكامل + ASR حقيقي + soak
+npm test          # 62 اختبارًا: وحدات + تكامل + ASR حقيقي + soak
 npm run test:soak # 100 وظيفة متتالية ومراقبة RSS
 ```
 
@@ -221,25 +221,33 @@ ASR الحقيقي يستخدم `test/fixtures/jfk.wav` وموديل nano.
 ### أوامر المدير
 
 ```text
-/admin                  لوحة المدير
-/stats                  إحصاءات
-/user <id|@username>    عرض مستخدم
-/ban <id>  /unban <id>  حظر / فك حظر
-/mute <id> [minutes]    كتم مؤقت
-/unmute <id>            فك الكتم
-/grant <id> [n]         منح محاولات إضافية
-/setquota <id> <min|off> حصة يومية مخصصة
-/resetusage <id>        تصفير استخدام اليوم
-/resetfree <id>         تصفير المحاولات المجانية
-/vip <id> on|off        عضوية VIP
-/set <key> <value>      free_attempts, daily_minutes,
-                        max_file_mb, max_duration_min,
-                        maintenance, fail_open, accurate_mode,
-                        asr_language (ar/en/zh/.../auto)
-/channels               إدارة القنوات
-/addadmin /deladmin     إدارة المديرين
-/broadcast              بث رسالة لكل المستخدمين
-/logs                   آخر الأحداث
+/adminhelp               شرح جميع أوامر المدير
+/admin                   لوحة المدير
+/stats                   إحصاءات البوت
+/user <id|@username>     عرض ملف مستخدم
+/ban <id|@username>      حظر مستخدم
+/unban <id|@username>    فك الحظر
+/mute <id|@username> [دقائق]  كتم مؤقت
+/unmute <id|@username>   فك الكتم
+/grant <id|@username> [عدد]   منح محاولات إضافية
+/setquota <id|@username> <دقائق|off>  حصة يومية مخصصة
+/resetusage <id|@username>    تصفير استخدام اليوم
+/resetfree <id|@username>     تصفير المحاولات المجانية
+/vip <id|@username> on|off    عضوية VIP
+/addadmin <id|@username>      ترقية إلى مدير
+/deladmin <id|@username>      إزالة صلاحية المدير
+/channels                عرض قنوات الاشتراك
+/addchannel <@username|id> [رابط دعوة]  إضافة قناة
+/delchannel <id>         حذف قناة
+/togglechannel <id>      تفعيل/تعطيل قناة
+/requireall <id> on|off  جعل القناة إلزامية
+/testchannel <id>        اختبار صلاحية البوت
+/set <key> <value>       free_attempts, daily_minutes,
+                         max_file_mb, max_duration_min,
+                         maintenance, fail_open, accurate_mode,
+                         asr_language (ar/en/zh/.../auto)
+/broadcast               بث رسالة لكل المستخدمين
+/logs                    آخر الأحداث
 ```
 
 ### لغة التفريغ
@@ -437,7 +445,7 @@ npm run test:soak
 
 The suite includes a mock Telegram API server, real transcribe.cpp inference on
 the JFK sample, a 30-minute segmentation test, a 100-user broadcast with 429,
-and a 100-job RSS soak test. Latest result: **60/60 passing**.
+and a 100-job RSS soak test. Latest result: **62/62 passing**.
 
 The Docker image was built and verified: both models load on Linux CPU, and
 real inference inside the image produced the correct JFK text (11s → 2.6s).

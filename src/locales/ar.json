@@ -216,13 +216,19 @@
   "admin": {
     "panel": "🛠 <b>لوحة المدير</b>\nاختر قسمًا:",
     "denied": "هذه اللوحة مخصصة للمديرين فقط.",
+    "help": {
+      "title": "🛠 <b>أوامر المدير</b>",
+      "body": "<b>المستخدمون:</b>\n/user [id|@username] — عرض ملف المستخدم\n/ban [id|@username] — حظر المستخدم\n/unban [id|@username] — فك الحظر\n/grant [id|@username] [count] — منح محاولات إضافية\n/setquota [id|@username] [minutes|off] — تحديد الحصة اليومية\n/resetusage [id|@username] — تصفير استخدام اليوم\n/resetfree [id|@username] — تصفير المحاولات المجانية\n/vip [id|@username] on|off — تفعيل أو إلغاء عضوية VIP\n/mute [id|@username] [minutes] — كتم مؤقت\n/unmute [id|@username] — فك الكتم\n/addadmin [id|@username] — ترقية إلى مدير\n/deladmin [id|@username] — إزالة صلاحية المدير\n\n<b>قنوات الاشتراك:</b>\n/channels — عرض القنوات\n/addchannel [@username|id] [invite] — إضافة قناة\n/delchannel [id] — حذف قناة\n/togglechannel [id] — تفعيل أو تعطيل\n/requireall [id] [on|off] — جعل القناة إلزامية\n/testchannel [id] — اختبار صلاحية البوت\n\n<b>الإعدادات والبث:</b>\n/stats — إحصاءات البوت\n/logs — آخر الأحداث\n/set [key] [value] — تغيير إعداد\n/broadcast — بث رسالة للمستخدمين"
+    },
     "stats": {
       "title": "📊 <b>إحصاءات البوت</b>",
       "body": "المستخدمون: <b>{{users}}</b> (محظورون: {{banned}})\nوظائف اليوم: <b>{{jobs}}</b>\nدقائق اليوم: <b>{{minutes}}</b>\nالطابور: <b>{{queue}}</b>\nقيد المعالجة: <b>{{active}}</b>\nأخطاء اليوم: <b>{{errors}}</b>\nمتوسط السرعة: <b>{{speed}}</b>\nالذاكرة (RSS): <b>{{rss}}</b> ميجابايت"
     },
     "users": {
       "title": "👤 المستخدمون",
-      "prompt": "أرسل معرّف المستخدم أو @username بعد /user، أو ابحث بالأمر:\n/user 123456789\n/ban 123456789\n/unban 123456789\n/grant 123456789 5\n/setquota 123456789 180\n/resetusage 123456789",
+      "page": "الصفحة {{page}} من {{pages}}",
+      "prompt": "أرسل معرّف المستخدم أو @username، أو استخدم الأوامر التالية:",
+      "help": "<b>أوامر إدارة المستخدمين:</b>\n/user [id|@username] — عرض ملف المستخدم\n/ban [id|@username] — حظر المستخدم\n/unban [id|@username] — فك الحظر\n/grant [id|@username] [count] — منح محاولات إضافية\n/setquota [id|@username] [minutes|off] — تحديد الحصة اليومية\n/resetusage [id|@username] — تصفير استخدام اليوم\n/resetfree [id|@username] — تصفير المحاولات المجانية\n/vip [id|@username] on|off — تفعيل أو إلغاء عضوية VIP\n/mute [id|@username] [minutes] — كتم مؤقت\n/unmute [id|@username] — فك الكتم\n/addadmin [id|@username] — ترقية إلى مدير\n/deladmin [id|@username] — إزالة صلاحية المدير\n\nللاطلاع على جميع الأوامر: /adminhelp",
       "notFound": "لم أجد المستخدم.",
       "profile": "👤 <b>ملف المستخدم</b>\n\nالمعرّف: <code>{{id}}</code>\nالاسم: {{name}}\nاسم المستخدم: {{username}}\nاللغة: {{language}}\nمدير: {{admin}}\nمحظور: {{banned}}\nVIP: {{vip}}\nالمحاولات المجانية: {{freeUsed}} مستخدمة، {{freeLeft}} متبقية\nالحصة اليوم: {{used}} / {{limit}}\nصيغة المخرجات: {{format}}\nآخر ظهور: {{lastSeen}}",
       "banned": "تم حظر المستخدم.",
@@ -294,7 +300,9 @@
       "grant": "منح محاولة",
       "toggle": "تفعيل/تعطيل",
       "test": "اختبار",
-      "remove": "حذف"
+      "remove": "حذف",
+      "prev": "السابق",
+      "next": "التالي"
     }
   },
   "adminAlerts": {

@@ -116,6 +116,14 @@ export function adminUserKeyboard(i18n, language, user) {
   return keyboard;
 }
 
+export function adminUsersKeyboard(i18n, language, page, pages) {
+  const keyboard = new InlineKeyboard();
+  if (page > 1) keyboard.text(i18n.t(language, 'admin.buttons.prev'), `admin:users:${page - 1}`);
+  if (page < pages) keyboard.text(i18n.t(language, 'admin.buttons.next'), `admin:users:${page + 1}`);
+  keyboard.row().text(i18n.t(language, 'admin.buttons.back'), 'admin:panel');
+  return keyboard;
+}
+
 export function adminChannelsKeyboard(i18n, language, channels) {
   const keyboard = new InlineKeyboard();
   for (const channel of channels) {

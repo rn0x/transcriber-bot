@@ -57,6 +57,7 @@ export function createUsersService(db, config) {
   const countAll = db.prepare('SELECT COUNT(*) AS n FROM users');
   const countBanned = db.prepare('SELECT COUNT(*) AS n FROM users WHERE is_banned = 1');
   const listRecent = db.prepare('SELECT * FROM users ORDER BY last_seen_at DESC LIMIT ?');
+  const listPageStmt = db.prepare('SELECT * FROM users ORDER BY last_seen_at DESC LIMIT ? OFFSET ?');
   const search = db.prepare(`
     SELECT * FROM users
     WHERE CAST(id AS TEXT) LIKE ? OR lower(COALESCE(username, '')) LIKE ?
@@ -183,6 +184,12 @@ export function createUsersService(db, config) {
     return listRecent.all(limit);
   }
 
+  function page(offset = 0, limit = 10) {
+    const safeLimit = Math.max(1, Math.min(50, Number(limit) || 10));
+    const safeOffset = Math.max(0, Number(offset) || 0);
+    return listPageStmt.all(safeLimit, safeOffset);
+  }
+
   function searchUsers(query) {
     const like = `%${String(query).trim().replace(/^@/, '')}%`;
     return search.all(like, like);
@@ -215,6 +222,7 @@ export function createUsersService(db, config) {
     grantAttempts,
     stats,
     recent,
+    page,
     searchUsers,
     adminIds,
     languages: LANGUAGES,

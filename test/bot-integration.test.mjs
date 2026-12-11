@@ -417,6 +417,40 @@ test('groups and supergroups are ignored completely, including admins', { timeou
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 0);
 });
 
+test('the admin users panel paginates instead of sending one huge message', { timeout: 20_000 }, async (t) => {
+  const { mock, services, sendCallback, sendCommand, user } = await setup(t);
+  for (let id = 200; id < 214; id += 1) {
+    services.users.ensureUser({ id, is_bot: false, first_name: `U${id}`, language_code: 'ar' });
+  }
+  await sendCommand('/admin', user(ADMIN_ID));
+  await sendCallback('admin:users', user(ADMIN_ID));
+  const page1 = mock.messages.find(
+    (message) => message.chat?.id === ADMIN_ID && String(message.text ?? '').includes('الصفحة 1 من 2'),
+  );
+  assert.ok(page1, 'first page should render');
+  assert.equal((page1.text.match(/^• /gm) ?? []).length, 10);
+  assert.ok(page1.text.includes('/setquota [id|@username] [minutes|off] — تحديد الحصة اليومية'));
+
+  await sendCallback('admin:users:2', user(ADMIN_ID));
+  const page2 = mock.messages.find(
+    (message) => message.chat?.id === ADMIN_ID && String(message.text ?? '').includes('الصفحة 2 من 2'),
+  );
+  assert.ok(page2, 'second page should render');
+  assert.equal((page2.text.match(/^• /gm) ?? []).length, 5);
+});
+
+test('admin help explains every admin command', { timeout: 20_000 }, async (t) => {
+  const { mock, sendCommand, user } = await setup(t);
+  await sendCommand('/adminhelp', user(ADMIN_ID));
+  const help = mock.messages.find(
+    (message) => message.chat?.id === ADMIN_ID && String(message.text ?? '').includes('أوامر المدير'),
+  );
+  assert.ok(help, 'admin help should be sent');
+  assert.ok(help.text.includes('/grant [id|@username] [count] — منح محاولات إضافية'));
+  assert.ok(help.text.includes('/testchannel [id] — اختبار صلاحية البوت'));
+  assert.ok(help.text.includes('/broadcast — بث رسالة للمستخدمين'));
+});
+
 test('admin commands are protected and callback actions reject non-owners', { timeout: 30_000 }, async (t) => {
   const { mock, db, services, send, sendCommand, sendCallback, pickLanguage, voiceMessage, user } = await setup(t);
   await sendCommand('/admin', user(4));
