@@ -61,6 +61,7 @@ export function cancelKeyboard(i18n, language, jobId) {
 export function subscriptionKeyboard(i18n, language, check) {
   const keyboard = new InlineKeyboard();
   for (const channel of check.channels ?? []) {
+    if (channel.ok) continue;
     if (channel.link) {
       keyboard.url(i18n.t(language, 'subscription.join', { channel: channel.title || channel.chatId }), channel.link);
       keyboard.row();

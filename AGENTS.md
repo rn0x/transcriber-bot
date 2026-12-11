@@ -100,9 +100,9 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
   enabled subscription channels once on their first `/start`, with join links
   and a verify button; the flag is set after the message is sent so it never
   repeats. Existing users were migrated as already onboarded.
-- **Verification shows per-channel status.** Pressing the verify button re-checks
-  membership and lists every channel as joined, missing, or unavailable instead
-  of only naming the missing ones.
+- **Verification shows per-channel status.** The subscription prompt requests
+  only the channels the user has not joined, and pressing verify lists every
+  channel with ✅/❌ (⚠️ on a check error).
 - **Buttons are emoji-free.** Reply and inline keyboard labels avoid emoji;
   selection markers use a plain `✓`. Message bodies may still use decorative
   emoji.
@@ -185,7 +185,7 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
 
 ## Testing
 
-- `npm test` runs 62 tests: config, migrations, quotas/timezone, formatting,
+- `npm test` runs 63 tests: config, migrations, quotas/timezone, formatting,
   subscription cache/errors, rate-limit escalation, 100-user broadcast with 429,
   media probing and 30-minute segmentation, real transcribe.cpp ASR on
   `test/fixtures/jfk.wav`, Telegram-mock bot integration, 100-job soak,

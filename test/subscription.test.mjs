@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getConfig, resetConfigForTests } from '../src/config.mjs';
 import { openDatabase } from '../src/db/index.mjs';
+import { sendSubscriptionPrompt } from '../src/bot/helpers.mjs';
+import { createI18n } from '../src/services/i18n.mjs';
 import { createSettingsService } from '../src/services/settings.mjs';
 import { createSubscriptionService, normalizeChannelInput } from '../src/services/subscription.mjs';
 
@@ -162,4 +164,34 @@ test('no enabled channels never counts as a subscription', async () => {
   assert.equal(check.ok, false);
   assert.equal(check.noChannels, true);
   db.close();
+});
+
+test('the subscription prompt requests only missing channels and marks status', async () => {
+  const i18n = await createI18n({ logger: logger() });
+  const missing = [{ title: 'tqw24h', chat_id: '@tqw24h' }];
+  const check = {
+    requiredMissing: missing,
+    missing,
+    channels: [
+      { title: 'i8xApp', chatId: '@i8xApp', link: 'https://t.me/i8xApp', ok: true },
+      { title: 'tqw24h', chatId: '@tqw24h', link: 'https://t.me/tqw24h', ok: false },
+    ],
+  };
+  const sent = [];
+  const api = {
+    async sendMessage(chatId, text, options) {
+      sent.push({ chatId, text, options });
+    },
+  };
+
+  await sendSubscriptionPrompt(api, i18n, 'ar', check, 1);
+  assert.ok(sent[0].text.includes('tqw24h'), 'missing channel must be requested');
+  assert.ok(!sent[0].text.includes('i8xApp'), 'joined channel must not be requested');
+  const urls = sent[0].options.reply_markup.inline_keyboard.flat().filter((button) => button.url);
+  assert.equal(urls.length, 1);
+  assert.ok(urls[0].url.includes('tqw24h'));
+
+  await sendSubscriptionPrompt(api, i18n, 'ar', check, 1, { showStatus: true });
+  assert.ok(sent[1].text.includes('✅ i8xApp — منضم'));
+  assert.ok(sent[1].text.includes('❌ tqw24h — غير منضم'));
 });

@@ -299,8 +299,8 @@ test('the subscription gate blocks non-members and the retry button verifies mem
     (message) => message.chat?.id === 2 && String(message.text ?? '').includes('حالة القنوات'),
   );
   assert.ok(partial, 'verification must show each channel status');
-  assert.ok(partial.text.includes('i8xApp — منضم'));
-  assert.ok(partial.text.includes('tqw24h — غير منضم'));
+  assert.ok(partial.text.includes('✅ i8xApp — منضم'));
+  assert.ok(partial.text.includes('❌ tqw24h — غير منضم'));
 
   mock.setMembership('@tqw24h', 2, 'member');
   await sendCallback('sub:check', from);
@@ -308,8 +308,8 @@ test('the subscription gate blocks non-members and the retry button verifies mem
     (message) => String(message.text ?? '').includes('تم التحقق من الاشتراك'),
   );
   assert.ok(verified, 'subscription verification should succeed');
-  assert.ok(verified.text.includes('i8xApp — منضم'));
-  assert.ok(verified.text.includes('tqw24h — منضم'));
+  assert.ok(verified.text.includes('✅ i8xApp — منضم'));
+  assert.ok(verified.text.includes('✅ tqw24h — منضم'));
 });
 
 test('the same file is not processed twice concurrently', { timeout: 60_000 }, async (t) => {

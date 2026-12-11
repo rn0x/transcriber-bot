@@ -165,10 +165,16 @@ export function channelStatusLines(i18n, language, check) {
     '',
     i18n.t(language, 'subscription.channelStatus'),
     ...channels.map((channel) => {
+      let mark = '❌';
       let statusKey = 'subscription.missing';
-      if (channel.unavailable) statusKey = 'subscription.error';
-      else if (channel.ok) statusKey = 'subscription.joined';
-      return `• ${escapeHtml(channel.title || channel.chatId)} — ${i18n.t(language, statusKey)}`;
+      if (channel.unavailable) {
+        mark = '⚠️';
+        statusKey = 'subscription.error';
+      } else if (channel.ok) {
+        mark = '✅';
+        statusKey = 'subscription.joined';
+      }
+      return `${mark} ${escapeHtml(channel.title || channel.chatId)} — ${i18n.t(language, statusKey)}`;
     }),
   ];
 }
@@ -179,10 +185,10 @@ export async function sendSubscriptionPrompt(api, i18n, language, check, chatId,
   if (showStatus) {
     lines.push(...channelStatusLines(i18n, language, check));
   } else {
-    lines.push(
-      '',
-      ...(check.channels ?? []).map((channel) => `• ${escapeHtml(channel.title || channel.chatId)}`),
-    );
+    const missing = check.requiredMissing?.length ? check.requiredMissing : (check.missing ?? []);
+    if (missing.length > 0) {
+      lines.push('', ...missing.map((channel) => `• ${escapeHtml(channel.title || channel.chat_id)}`));
+    }
   }
   return api.sendMessage(chatId, lines.join('\n'), {
     parse_mode: 'HTML',
