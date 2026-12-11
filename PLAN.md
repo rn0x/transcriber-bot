@@ -150,7 +150,8 @@ PRAGMAs: `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`,
 - Telegram mock integration: voice → transcript + one free attempt; cache hit;
   subscription gate + “I checked”; duplicate protection; rate-limit ban; admin
   authorization; forged callback rejection; maintenance mode; invalid callback.
-- Soak: 100 sequential jobs, queue drained, RSS growth < 100 MB.
+- Soak: 100 sequential jobs, queue drained, RSS growth 9.4 MB (final
+  process RSS 90 MB).
 - Restart recovery: stale processing job requeued and completed.
 
 Actual final result: **50/50 pass, 0 fail**; `node --check` passes 50 files.

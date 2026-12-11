@@ -130,6 +130,7 @@ test('100 consecutive jobs keep memory stable and do not leak queue state', { ti
   assert.equal(done, 100);
   assert.equal(jobs.activeCount(), 0);
   const growthMb = (rss[rss.length - 1] - rss[0]) / 1024 / 1024;
+  console.log(`100-job soak RSS growth: ${growthMb.toFixed(1)} MB (last ${Math.round(rss[rss.length - 1] / 1024 / 1024)} MB)`);
   assert.ok(growthMb < 100, `RSS grew by ${growthMb.toFixed(1)} MB across 100 jobs`);
   db.close();
 });
