@@ -6,7 +6,7 @@ import path from 'node:path';
 import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { AppError } from '../utils/errors.mjs';
-import { ensureDir, removeFile } from '../utils/paths.mjs';
+import { ensureDir, removeFile, safeChild } from '../utils/paths.mjs';
 import { safeFileStem } from '../utils/text.mjs';
 
 const MAX_REDIRECTS = 5;
@@ -138,7 +138,7 @@ export function createDownloadService({ config, api, logger }) {
     const extension = path.extname(file.file_path).slice(0, 12).replace(/[^A-Za-z0-9.]/g, '');
     const stem = safeFileStem(path.basename(file.file_path, path.extname(file.file_path)), fallbackName);
     const fileName = `${stem}${extension || ''}`;
-    const destination = path.join(targetDir, `source${extension || ''}`);
+    const destination = safeChild(targetDir, `source${extension || ''}`);
     const part = `${destination}.part`;
     await removeFile(part);
 
