@@ -556,7 +556,11 @@ export function createJobsService({
       } else if (error instanceof AppError && error.code === 'NOT_SUBSCRIBED' && error.meta?.check) {
         setFailed.run(error.code, error.message, nowIso(), nowIso(), job.id);
         const check = error.meta.check;
-        if (check.unavailable && !check.failOpen) {
+        if (check.noChannels) {
+          await safeEdit(api, job.chat_id, job.message_id, i18n.t(language, 'subscription.noChannelsBlocked'), {
+            reply_markup: undefined,
+          }).catch(() => {});
+        } else if (check.unavailable && !check.failOpen) {
           await safeEdit(api, job.chat_id, job.message_id, i18n.t(language, 'subscription.unavailable'), {
             reply_markup: undefined,
           }).catch(() => {});

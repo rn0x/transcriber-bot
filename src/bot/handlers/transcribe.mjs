@@ -45,6 +45,10 @@ export function registerMediaHandlers(bot, deps) {
     if (!privileged && quota.freeAttemptsExhausted(user)) {
       const check = await subscription.check(user.id);
       if (!check.ok) {
+        if (check.noChannels) {
+          await ctx.reply(i18n.t(language, 'subscription.noChannelsBlocked'), { parse_mode: 'HTML' });
+          return;
+        }
         if (check.unavailable && check.failOpen) {
           await ctx.reply(i18n.t(language, 'subscription.failOpen'), { parse_mode: 'HTML' });
           subscribed = true;

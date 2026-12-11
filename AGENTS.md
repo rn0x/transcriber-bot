@@ -175,7 +175,7 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
 
 ## Testing
 
-- `npm test` runs 57 tests: config, migrations, quotas/timezone, formatting,
+- `npm test` runs 59 tests: config, migrations, quotas/timezone, formatting,
   subscription cache/errors, rate-limit escalation, 100-user broadcast with 429,
   media probing and 30-minute segmentation, real transcribe.cpp ASR on
   `test/fixtures/jfk.wav`, Telegram-mock bot integration, 100-job soak,

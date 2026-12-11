@@ -234,7 +234,7 @@ export function createSubscriptionService({ db, config, settings, api, logger, n
     const channels = listChannels({ enabledOnly: true });
     if (channels.length === 0) {
       return {
-        ok: true,
+        ok: false,
         noChannels: true,
         missing: [],
         optionalMissing: [],

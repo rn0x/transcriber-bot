@@ -359,6 +359,24 @@ test('rapid messages trigger rate limiting and end in an automatic ban', { timeo
   assert.equal(db.prepare('SELECT free_used FROM users WHERE id = 3').get().free_used, 0);
 });
 
+test('disabled subscription channels block exhausted free users instead of granting access', { timeout: 20_000 }, async (t) => {
+  const { mock, db, services, send, voiceMessage, user } = await setup(t);
+  for (const channel of services.subscription.listChannels()) {
+    services.subscription.setEnabled(channel.id, false);
+  }
+  const from = user(14);
+  services.users.ensureUser(from);
+  db.prepare('UPDATE users SET free_used = 5 WHERE id = 14').run();
+  await send(voiceMessage('nochannels-unique'), from);
+  const notice = mock.messages.find(
+    (message) =>
+      message.chat?.id === 14 &&
+      String(message.text ?? '').includes('لا توجد قنوات اشتراك مفعّلة'),
+  );
+  assert.ok(notice, 'no-channels misconfiguration must block, not subscribe');
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 14').get().n, 0);
+});
+
 test('groups and supergroups are ignored completely, including admins', { timeout: 20_000 }, async (t) => {
   const { mock, db, sendGroup, user } = await setup(t);
   await sendGroup({ text: '/admin', entities: [{ type: 'bot_command', offset: 0, length: 6 }] }, user(999));

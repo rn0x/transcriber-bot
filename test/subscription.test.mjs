@@ -154,3 +154,12 @@ test('require_all=0 means one joined channel is enough', async () => {
   assert.equal(check.ok, true);
   db.close();
 });
+
+test('no enabled channels never counts as a subscription', async () => {
+  const { db, service } = setup();
+  for (const channel of service.listChannels()) service.setEnabled(channel.id, false);
+  const check = await service.check(1, { force: true });
+  assert.equal(check.ok, false);
+  assert.equal(check.noChannels, true);
+  db.close();
+});

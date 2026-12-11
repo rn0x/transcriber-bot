@@ -159,6 +159,7 @@
     "unavailable": "Subscription checks are temporarily unavailable. No attempt was used. Try again later.",
     "failOpen": "Subscription checks are temporarily unavailable; I will continue this time.",
     "noChannels": "No subscription channels are required.",
+    "noChannelsBlocked": "Your free attempts are exhausted and no subscription channels are enabled. Contact an admin.",
     "channelStatus": "Channel status:",
     "joined": "joined",
     "missing": "not joined",
