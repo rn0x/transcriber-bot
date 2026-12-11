@@ -162,7 +162,7 @@ docker compose up -d --build
 
 عند أول تشغيل يُنشئ البوت القناتين:
 
-- https://t.me/i8xChat
+- https://t.me/i8xApp
 - https://t.me/tqw24h
 
 **أضف البوت أدمنًا في كل قناة** (أو عضوًا على الأقل للقنوات العامة) حتى يستطيع
@@ -415,7 +415,7 @@ and the `TELEGRAM_API_ROOT` override from compose.
 
 ### Channels
 
-On first run the bot seeds `https://t.me/i8xChat` and `https://t.me/tqw24h`.
+On first run the bot seeds `https://t.me/i8xApp` and `https://t.me/tqw24h`.
 **Add the bot as an administrator** in each channel (or as a member for public
 channels). Manage them from `/admin` or with `/addchannel`, `/testchannel`,
 `/togglechannel`, `/requireall`, `/delchannel`.

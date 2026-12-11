@@ -270,7 +270,7 @@ test('the subscription gate blocks non-members and the retry button verifies mem
   assert.ok(buttons.some((button) => button.callback_data === 'sub:check'));
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 2').get().n, 0);
 
-  mock.setMembership('@i8xChat', 2, 'member');
+  mock.setMembership('@i8xApp', 2, 'member');
   mock.setMembership('@tqw24h', 2, 'member');
   await sendCallback('sub:check', from);
   const verified = mock.messages.find(
@@ -301,7 +301,7 @@ test('subscribed users are blocked when the daily minute quota is insufficient',
   services.users.ensureUser(from);
   db.prepare('UPDATE users SET free_used = 5 WHERE id = 10').run();
   services.quota.addUsage(10, 7200);
-  mock.setMembership('@i8xChat', 10, 'member');
+  mock.setMembership('@i8xApp', 10, 'member');
   mock.setMembership('@tqw24h', 10, 'member');
   await send(voiceMessage('quota-unique'), from);
   const notice = mock.messages.find(

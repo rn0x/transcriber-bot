@@ -130,7 +130,7 @@ function loadConfig(overrides = {}) {
     logMaxFiles: env.LOG_MAX_FILES,
     broadcastRate: env.BROADCAST_RATE,
     defaultChannels: [
-      { chatId: '@i8xChat', username: 'i8xChat', inviteLink: 'https://t.me/i8xChat' },
+      { chatId: '@i8xApp', username: 'i8xApp', inviteLink: 'https://t.me/i8xApp' },
       { chatId: '@tqw24h', username: 'tqw24h', inviteLink: 'https://t.me/tqw24h' },
     ],
     ffmpegPath: process.env.FFMPEG_PATH || 'ffmpeg',

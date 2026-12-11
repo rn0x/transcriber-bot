@@ -47,10 +47,10 @@ function setup({ failOpen = false } = {}) {
 }
 
 test('channel input normalization accepts usernames, ids and invite links', () => {
-  assert.deepEqual(normalizeChannelInput('@i8xChat'), {
-    chatId: '@i8xChat',
-    username: 'i8xChat',
-    inviteLink: 'https://t.me/i8xChat',
+  assert.deepEqual(normalizeChannelInput('@i8xApp'), {
+    chatId: '@i8xApp',
+    username: 'i8xApp',
+    inviteLink: 'https://t.me/i8xApp',
   });
   assert.deepEqual(normalizeChannelInput('https://t.me/tqw24h'), {
     chatId: '@tqw24h',
@@ -68,7 +68,7 @@ test('default channels are seeded and required membership is enforced', async ()
   assert.equal(channels.length, 2);
   assert.ok(channels.every((channel) => channel.require_all === 1));
 
-  statuses.set('@i8xChat:1', 'member');
+  statuses.set('@i8xApp:1', 'member');
   let check = await service.check(1);
   assert.equal(check.ok, false);
   assert.equal(check.missing.length, 1);
@@ -84,13 +84,13 @@ test('default channels are seeded and required membership is enforced', async ()
 test('accepted statuses are creator, administrator and member', async () => {
   const { db, service, statuses } = setup();
   for (const status of ['creator', 'administrator', 'member']) {
-    statuses.set('@i8xChat:1', status);
+    statuses.set('@i8xApp:1', status);
     statuses.set('@tqw24h:1', status);
     const check = await service.check(1, { force: true });
     assert.equal(check.ok, true, `status ${status} should be accepted`);
   }
   for (const status of ['left', 'kicked', 'restricted']) {
-    statuses.set('@i8xChat:1', status);
+    statuses.set('@i8xApp:1', status);
     statuses.set('@tqw24h:1', status);
     const check = await service.check(1, { force: true });
     assert.equal(check.ok, false, `status ${status} should be rejected`);
@@ -100,10 +100,10 @@ test('accepted statuses are creator, administrator and member', async () => {
 
 test('membership results are cached for ten minutes', async () => {
   const { db, service, statuses } = setup();
-  statuses.set('@i8xChat:1', 'member');
+  statuses.set('@i8xApp:1', 'member');
   statuses.set('@tqw24h:1', 'member');
   assert.equal((await service.check(1)).ok, true);
-  statuses.set('@i8xChat:1', 'left');
+  statuses.set('@i8xApp:1', 'left');
   statuses.set('@tqw24h:1', 'left');
   assert.equal((await service.check(1)).ok, true, 'cached positive result should be reused');
   assert.equal((await service.check(1, { force: true })).ok, false, 'force bypasses the cache');
@@ -113,14 +113,14 @@ test('membership results are cached for ten minutes', async () => {
 test('configuration errors notify admins and fail closed by default', async () => {
   const { db, service, statuses, errors, notifications } = setup();
   statuses.set('@tqw24h:1', 'member');
-  errors.set('@i8xChat:1', { error_code: 403, description: 'Forbidden: bot is not a member of the channel chat' });
+  errors.set('@i8xApp:1', { error_code: 403, description: 'Forbidden: bot is not a member of the channel chat' });
   const check = await service.check(1, { force: true });
   assert.equal(check.ok, false);
   assert.equal(check.unavailable, true);
   assert.equal(check.configurationError, true);
   assert.ok(notifications.length >= 1);
   assert.equal(notifications[0].key, 'adminAlerts.channelCheckFailed');
-  const channel = service.listChannels().find((item) => item.chat_id === '@i8xChat');
+  const channel = service.listChannels().find((item) => item.chat_id === '@i8xApp');
   assert.match(channel.last_error, /not a member/);
   db.close();
 });
@@ -128,7 +128,7 @@ test('configuration errors notify admins and fail closed by default', async () =
 test('fail-open allows access when a mandatory channel check is unavailable', async () => {
   const { db, service, statuses, errors } = setup({ failOpen: true });
   statuses.set('@tqw24h:1', 'member');
-  errors.set('@i8xChat:1', { error_code: 403, description: 'Forbidden: bot is not a member' });
+  errors.set('@i8xApp:1', { error_code: 403, description: 'Forbidden: bot is not a member' });
   const check = await service.check(1, { force: true });
   assert.equal(check.ok, true);
   assert.equal(check.failOpen, true);
@@ -138,7 +138,7 @@ test('fail-open allows access when a mandatory channel check is unavailable', as
 test('a user-not-found error is treated as not joined, not as a config error', async () => {
   const { db, service, statuses, errors, notifications } = setup();
   statuses.set('@tqw24h:1', 'member');
-  errors.set('@i8xChat:1', { error_code: 400, description: 'Bad Request: user not found' });
+  errors.set('@i8xApp:1', { error_code: 400, description: 'Bad Request: user not found' });
   const check = await service.check(1, { force: true });
   assert.equal(check.ok, false);
   assert.equal(check.unavailable, false);
@@ -149,7 +149,7 @@ test('a user-not-found error is treated as not joined, not as a config error', a
 test('require_all=0 means one joined channel is enough', async () => {
   const { db, service, statuses } = setup();
   for (const channel of service.listChannels()) service.setRequireAll(channel.id, false);
-  statuses.set('@i8xChat:1', 'member');
+  statuses.set('@i8xApp:1', 'member');
   const check = await service.check(1, { force: true });
   assert.equal(check.ok, true);
   db.close();
