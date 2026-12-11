@@ -1,0 +1,366 @@
+# Telegram Audio/Video → Text Bot | بوت تفريغ الصوت والفيديو
+
+Production-ready Telegram bot that transcribes voice, audio, video and
+video notes **locally** with [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp)
+GGUF models — no cloud ASR, no audio leaves your server.
+
+بوت تيليجرام إنتاجي يفرّغ الرسائل الصوتية والملفات الصوتية والمرئية إلى نص
+**محليًا** باستخدام موديلات GGUF عبر transcribe.cpp، دون إرسال الصوت إلى أي
+خدمة سحابية.
+
+---
+
+## العربية
+
+### المزايا
+
+- تفريغ عربي/إنجليزي محلي بسرعة ≈8–11× الزمن الحقيقي على CPU (موديل nano Q8_0).
+- Voice، Audio، Video، Video Note، وملفات الصوت/الفيديو والمحوّلة.
+- طابور دائم في SQLite + p-queue، استعادة بعد إعادة التشغيل، وإلغاء فوري.
+- حصة مجانية (`FREE_ATTEMPTS`) ثم بوابة اشتراك بقنوات قابلة للإدارة.
+- حصة يومية للمشتركين بالدقائق (`DAILY_MINUTES`) وVIP بلا حد.
+- مخرجات: نص في المحادثة، TXT، JSON، SQL، SRT، VTT.
+- كاش نتائج 24 ساعة لكل مستخدم؛ إعادة إرسال الصيغ دون معالجة أو خصم.
+- لوحة مدير كاملة داخل البوت: إحصاءات، مستخدمون، قنوات، إعدادات، بث، سجل.
+- بث جماعي مع احترام 429 واستئناف بعد إعادة التشغيل.
+- عربي/إنجليزي، RTL، أزرار ورسائل مترجمة بالكامل.
+- أمان: تحقق magic bytes + ffprobe، بث للملفات إلى القرص، منع المسارات،
+  حدود معدل، حظر تلقائي، وسجل تدقيق.
+- Docker + Local Bot API لرفع حد التنزيل إلى 2GB.
+
+### المتطلبات
+
+- Node.js **24 LTS** أو أحدث (تم الاختبار على v26.10.0).
+- ffmpeg و ffprobe على `PATH`.
+- ذاكرة: ≈1GB للموديل السريع، و≈2GB لوضع الدقة.
+- مساحة: الموديل 0.5GB (سريع) / 1.4GB (دقة).
+- توكن من [@BotFather](https://t.me/BotFather).
+- لملفات أكبر من 20MB: Local Bot API (يحتاج `api_id` و`api_hash` من
+  [my.telegram.org](https://my.telegram.org)).
+
+> **مهم:** بدون Local Bot API، تيليجرام يحدّ تنزيل ملفات البوت إلى **20MB**.
+> البوت يدعم حتى 2GB عند تشغيل `telegram-bot-api` المحلي.
+
+### التثبيت السريع (بدون Docker)
+
+```bash
+git clone <repo-url> transcriber-bot
+cd transcriber-bot
+npm ci
+cp .env.example .env
+# عدّل .env: BOT_TOKEN و ADMIN_IDS
+npm run download:models
+npm start
+```
+
+### إعداد `.env`
+
+الحد الأدنى:
+
+```dotenv
+BOT_TOKEN=123456789:AA...
+ADMIN_IDS=123456789
+```
+
+القيم الافتراضية الآمنة موجودة في `.env.example`. أهمها:
+
+| المتغير | الافتراضي | الوصف |
+| --- | --- | --- |
+| `DB_PATH` | `./data/bot.db` | قاعدة SQLite |
+| `ASR_MODEL_PATH` | `./models/cohere-transcribe-2.0-nano-Q8_0.gguf` | الموديل السريع |
+| `ASR_ACCURATE_MODEL_PATH` | `./models/cohere-transcribe-2.0-Q4_K_M.gguf` | وضع الدقة |
+| `ASR_THREADS` | `4` | أنوية التفريغ |
+| `ASR_LANGUAGE` | `ar` | لغة التفريغ (14 لغة مدعومة) |
+| `QUEUE_CONCURRENCY` | `1` | وظائف متوازية |
+| `MAX_QUEUE` | `50` | أقصى طول طابور |
+| `FREE_ATTEMPTS` | `5` | المحاولات المجانية |
+| `DAILY_MINUTES` | `120` | حصة المشترك اليومية |
+| `MAX_FILE_MB` | `2000` | حد الحجم |
+| `MAX_DURATION_MIN` | `180` | حد المدة |
+| `SUBSCRIPTION_FAIL_OPEN` | `false` | السماح عند تعذر فحص الاشتراك |
+| `TZ` | `Asia/Riyadh` | توقيت تصفير الحصة |
+| `LOG_LEVEL` | `info` | مستوى السجل |
+
+### الموديلات
+
+```bash
+# السريع (مطلوب افتراضيًا، ~528MB)
+npm run download:models
+
+# السريع + الدقة (~1.4GB إضافية)
+npm run download:models -- --profile all
+```
+
+المصدر الرسمي: `handy-computer/cohere-transcribe-2.0-nano-gguf` و
+`handy-computer/cohere-transcribe-2.0-gguf` على Hugging Face. الموديل يعمل
+على WAV أحادي 16kHz، والبوت يحوّل تلقائيًا عبر ffmpeg.
+
+### Local Bot API (اختياري لكن مطلوب لـ 2GB)
+
+1. احصل على `api_id` و`api_hash` من my.telegram.org.
+2. ضعهما في `.env`:
+
+```dotenv
+TELEGRAM_API_ID=123456
+TELEGRAM_API_HASH=abcdef...
+```
+
+3. شغّل Docker Compose (يبدأ الخدمتين تلقائيًا):
+
+```bash
+docker compose up -d --build
+```
+
+`docker-compose.yml` يضبط `TELEGRAM_API_ROOT=http://telegram-bot-api:8081`
+ويحفظ ملفات الخدمة في volume دائم.
+
+### القنوات والاشتراك
+
+عند أول تشغيل يُنشئ البوت القناتين:
+
+- https://t.me/i8xChat
+- https://t.me/tqw24h
+
+**أضف البوت أدمنًا في كل قناة** (أو عضوًا على الأقل للقنوات العامة) حتى يستطيع
+استدعاء `getChatMember`. من لوحة المدير:
+
+```text
+/channels
+/addchannel @username
+/addchannel -1001234567890 https://t.me/+invite
+/testchannel 1
+/togglechannel 1
+/requireall 1 on
+/delchannel 1
+```
+
+`require_all=1` يعني قناة إلزامية. إذا كانت كل القنوات غير إلزامية يكفي الانضمام
+إلى واحدة. عند تعذر الفحص يُنبّه المديرون مرة كل ساعة، ولا تُخصم حصة المستخدم.
+
+### التشغيل
+
+```bash
+npm start
+```
+
+- فحص الصحة: `npm run healthcheck`.
+- السجل: JSON على stdout، أو ملف `LOG_FILE` مع تدوير.
+- الإيقاف الآمن: `Ctrl+C` / `SIGTERM` — يوقف التحديثات، يكمل أو يعيد جدولة
+  الوظائف، يغلق القاعدة خلال 15 ثانية.
+
+### الاختبار
+
+```bash
+npm run check     # node --check لكل الملفات
+npm test          # 50 اختبارًا: وحدات + تكامل + ASR حقيقي + soak
+npm run test:soak # 100 وظيفة متتالية ومراقبة RSS
+```
+
+يستخدم الاختبار خادم Telegram وهميًا لمحاكاة `getMe`, `getFile`,
+`getChatMember`, `sendMessage`, `copyMessage`, `callback_query`، إلخ. اختبار
+ASR الحقيقي يستخدم `test/fixtures/jfk.wav` وموديل nano.
+
+### أوامر المستخدم
+
+```text
+/start     البداية
+/help      المساعدة والحدود
+/settings  اللغة وصيغة المخرجات
+/account   الاستخدام والحصة
+/cancel    إلغاء الوظيفة الحالية
+```
+
+### أوامر المدير
+
+```text
+/admin                  لوحة المدير
+/stats                  إحصاءات
+/user <id|@username>    عرض مستخدم
+/ban <id>  /unban <id>  حظر / فك حظر
+/mute <id> [minutes]    كتم مؤقت
+/unmute <id>            فك الكتم
+/grant <id> [n]         منح محاولات إضافية
+/setquota <id> <min|off> حصة يومية مخصصة
+/resetusage <id>        تصفير استخدام اليوم
+/resetfree <id>         تصفير المحاولات المجانية
+/vip <id> on|off        عضوية VIP
+/set <key> <value>      free_attempts, daily_minutes,
+                        max_file_mb, max_duration_min,
+                        maintenance, fail_open, accurate_mode
+/channels               إدارة القنوات
+/addadmin /deladmin     إدارة المديرين
+/broadcast              بث رسالة لكل المستخدمين
+/logs                   آخر الأحداث
+```
+
+### الصيغ والمخرجات
+
+- `text`: النص داخل المحادثة مقسمًا على حدود الجمل (≤3800 حرف) مع «جزء 1/N».
+- `txt`: ملف UTF-8 بفقرات مرقمة.
+- `json`: `{job_id,user_id,file_name,duration_sec,language,model,created_at,text,segments[],words[]}`.
+- `sql`: `CREATE TABLE IF NOT EXISTS transcripts` + `INSERT` بقيم مهربة.
+- `srt` / `vtt`: ترجمة من طوابع الكلمات.
+
+### النشر على سيرفر Linux 16GB بدون GPU
+
+```bash
+sudo apt update
+sudo apt install -y git docker.io docker-compose-plugin ffmpeg
+git clone <repo-url> /opt/transcriber-bot
+cd /opt/transcriber-bot
+cp .env.example .env && nano .env
+npm run download:models           # أو انسخ models/ من جهاز آخر
+docker compose up -d --build
+docker compose logs -f bot
+```
+
+تقدير الموارد (CPU 8 أنوية حديثة):
+
+| الوضع | RAM | السرعة | 30 دقيقة |
+| --- | --- | --- | --- |
+| nano Q8_0 | ≈0.7–1.0GB | ≈8–11× | ≈3–4 دقائق |
+| 2B Q4_K_M | ≈1.5–1.8GB | ≈3–4× أبطأ | ≈10–12 دقيقة |
+
+`QUEUE_CONCURRENCY=1` موصى به. يمكن رفعه إلى 2 مع 16GB إذا توفرت أنوية كافية.
+الموديل 0.5–1.4GB، وملفات WAV المؤقتة تُحذف فور انتهاء الوظيفة.
+
+### استكشاف الأخطاء
+
+| المشكلة | الحل |
+| --- | --- |
+| `ASR model file is missing` | `npm run download:models` |
+| `ffmpeg and ffprobe must be installed` | ثبّت ffmpeg وأضفه إلى PATH |
+| `Invalid configuration` | راجع `.env`؛ التوكن يجب أن يشبه `123:ABC` |
+| فشل التحقق من القناة | أضف البوت أدمن، وتأكد من المعرّف |
+| ملف أكبر من 20MB لا يُنزَّل | شغّل Local Bot API واضبط `TELEGRAM_API_ROOT` |
+| `Cannot find module better-sqlite3` | استخدم Node 24 وأعد `npm ci` |
+| الذاكرة ترتفع | راقب `WORKER_RECYCLE_JOBS` و`ASR_THREADS` |
+
+### الأمان
+
+لا ترفع `.env` أو `models/` أو `data/` إلى git. البوت لا يسجّل التوكن أو
+المسارات الحساسة، يتحقق من كل زر إداري من الخادم، ويعزل كل ملف داخل مجلد
+وظيفته. راجع `AGENTS.md` للممنوعات الكاملة.
+
+---
+
+## English
+
+### Features
+
+- Fully local Arabic/English transcription with transcribe.cpp GGUF models.
+- Voice, audio, video, video notes, forwarded media, and audio/video documents.
+- Persistent SQLite job queue, restart recovery, immediate cancellation.
+- Free attempts → subscription gate; daily minute quota for subscribers; VIP
+  unlimited.
+- Outputs: in-chat text, TXT, JSON, SQL, SRT, VTT.
+- 24-hour per-user result cache (no reprocessing, no quota charge).
+- Complete in-bot admin panel: stats, users, channels, settings, broadcast, logs.
+- Broadcast with rate limiting, 429 retry, and restart resume.
+- Arabic/English UI, RTL-safe, all strings from locale files.
+- Security: magic-byte + ffprobe validation, streamed downloads, path sandboxing,
+  rate limits, auto-ban, audit log.
+- Docker + local Bot API for the 2 GB download limit.
+
+### Requirements
+
+- Node.js **24 LTS+** (tested on v26.10.0).
+- `ffmpeg` and `ffprobe` on `PATH`.
+- RAM ≈1 GB (fast model) / ≈2 GB (accuracy model).
+- Bot token from [@BotFather](https://t.me/BotFather).
+- `api_id`/`api_hash` from [my.telegram.org](https://my.telegram.org) if you
+  need the local Bot API.
+
+> **Important:** without a local Bot API server, Telegram limits bot downloads
+> to **20 MB**. The local server raises this to 2 GB.
+
+### Quick start
+
+```bash
+git clone <repo-url> transcriber-bot
+cd transcriber-bot
+npm ci
+cp .env.example .env
+# edit BOT_TOKEN and ADMIN_IDS
+npm run download:models
+npm start
+```
+
+### Docker (recommended for production)
+
+```bash
+cp .env.example .env
+# edit BOT_TOKEN, ADMIN_IDS, TELEGRAM_API_ID, TELEGRAM_API_HASH
+npm run download:models
+docker compose up -d --build
+docker compose logs -f bot
+```
+
+Compose runs the bot plus `aiogram/telegram-bot-api` with a persistent volume
+and sets `TELEGRAM_API_ROOT=http://telegram-bot-api:8081`.
+
+### Channels
+
+On first run the bot seeds `https://t.me/i8xChat` and `https://t.me/tqw24h`.
+**Add the bot as an administrator** in each channel (or as a member for public
+channels). Manage them from `/admin` or with `/addchannel`, `/testchannel`,
+`/togglechannel`, `/requireall`, `/delchannel`.
+
+`require_all=1` marks a channel mandatory. If no channel is mandatory, joining
+any one is enough. Configuration errors are reported to admins once per hour
+and never consume a user's quota.
+
+### Testing
+
+```bash
+npm run check
+npm test
+npm run test:soak
+```
+
+The suite includes a mock Telegram API server, real transcribe.cpp inference on
+the JFK sample, a 30-minute segmentation test, a 100-user broadcast with 429,
+and a 100-job RSS soak test. Latest result: **50/50 passing**.
+
+### Output formats
+
+`text` (split at sentence boundaries, 3800 chars max, part numbering), `txt`,
+`json`, `sql`, `srt`, `vtt`. Documents use sanitized file names and are sent
+as Telegram documents.
+
+### Production sizing (16 GB Linux, no GPU)
+
+| Mode | RAM | Speed | 30 min audio |
+| --- | --- | --- | --- |
+| nano Q8_0 | ≈0.7–1.0 GB | ≈8–11× realtime | ≈3–4 min |
+| 2B Q4_K_M | ≈1.5–1.8 GB | ≈3–4× slower | ≈10–12 min |
+
+Keep `QUEUE_CONCURRENCY=1` for predictable latency; 2 is possible with 16 GB.
+Temporary WAV files are deleted immediately after each job.
+
+### Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Missing ASR model | `npm run download:models` |
+| ffmpeg/ffprobe missing | install ffmpeg and put it on PATH |
+| Config validation error | check `.env`; token looks like `123:ABC` |
+| Channel verification fails | add the bot as channel admin and verify the id |
+| Files >20 MB fail | run the local Bot API and set `TELEGRAM_API_ROOT` |
+| `better-sqlite3` load error | use Node 24 and rerun `npm ci` |
+| High memory | lower `ASR_THREADS` / tune `WORKER_RECYCLE_JOBS` |
+
+### Security
+
+Never commit `.env`, `models/`, or `data/`. All admin actions are re-authorized
+on the server, callback payloads are whitelisted, user files stay inside their
+job directory, transcripts are HTML-escaped, and the token is never logged.
+See `AGENTS.md` for the full policy.
+
+---
+
+## License / الترخيص
+
+Application code: MIT. The GGUF model weights are distributed by their authors
+under their own licenses (Cohere Transcribe 2 is Apache-2.0). transcribe.cpp is
+MIT.

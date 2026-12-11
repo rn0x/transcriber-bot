@@ -1,0 +1,16 @@
+node_modules
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+data
+models
+logs
+test/.tmp
+coverage
+*.log
+test-output.txt
+README.md
+PLAN.md
+AGENTS.md

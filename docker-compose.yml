@@ -1,0 +1,35 @@
+services:
+  telegram-bot-api:
+    image: aiogram/telegram-bot-api:latest
+    restart: unless-stopped
+    environment:
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH}
+      TELEGRAM_LOCAL: "1"
+    volumes:
+      - telegram-bot-api-data:/var/lib/telegram-bot-api
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - telegram-bot-api
+    env_file:
+      - .env
+    environment:
+      TELEGRAM_API_ROOT: http://telegram-bot-api:8081
+      DB_PATH: /app/data/bot.db
+      TMP_DIR: /app/data/tmp
+      HEARTBEAT_FILE: /app/data/heartbeat.json
+      ASR_MODEL_PATH: /app/models/cohere-transcribe-2.0-nano-Q8_0.gguf
+      ASR_ACCURATE_MODEL_PATH: /app/models/cohere-transcribe-2.0-Q4_K_M.gguf
+      LOG_FILE: /app/data/bot.log
+    volumes:
+      - bot-data:/app/data
+      - ./models:/app/models:ro
+
+volumes:
+  telegram-bot-api-data:
+  bot-data:
