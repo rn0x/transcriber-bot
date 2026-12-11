@@ -116,6 +116,10 @@ docker compose up -d --build
 للملفات الكبيرة (مع fallback إلى HTTP). يعمل البوت بـ uid/gid 101 (نفس مستخدم
 صورة telegram-bot-api) حتى يستطيع قراءة الملفات المملوكة له.
 
+إذا لم يكن لديك `api_id`/`api_hash` بعد، شغّل البوت مباشرة بـ `npm start`
+(حد التنزيل 20MB)، أو احذف خدمة `telegram-bot-api` وتجاوز
+`TELEGRAM_API_ROOT` من ملف compose.
+
 ### القنوات والاشتراك
 
 عند أول تشغيل يُنشئ البوت القناتين:
@@ -302,6 +306,10 @@ Compose runs the bot plus `aiogram/telegram-bot-api` with a persistent volume,
 shares that volume read-only with the bot for direct large-file reads (HTTP
 fallback), sets `TELEGRAM_API_ROOT=http://telegram-bot-api:8081`, and runs the
 bot as uid/gid 101 to match the Bot API server's file ownership.
+
+If you do not have `api_id`/`api_hash` yet, run the bot directly with
+`npm start` (20 MB download limit), or remove the `telegram-bot-api` service
+and the `TELEGRAM_API_ROOT` override from compose.
 
 ### Channels
 
