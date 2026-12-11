@@ -91,7 +91,13 @@ npm run download:models
 
 # السريع + الدقة (~1.4GB إضافية)
 npm run download:models -- --profile all
+
+# أو نزّل من أصول GitHub Release
+npm run download:models -- --source github
 ```
+
+رابط الإصدار: https://github.com/rn0x/transcriber-bot/releases/tag/models-v1
+(كل موديل أصل Release منفصل، مع SHA-256 داخل الملاحظات).
 
 المصدر الرسمي: `handy-computer/cohere-transcribe-2.0-nano-gguf` و
 `handy-computer/cohere-transcribe-2.0-gguf` على Hugging Face. الموديل يعمل
@@ -302,6 +308,13 @@ npm start
 Both models were downloaded and verified locally: nano Q8_0 (503 MB, ≈10.8×)
 and the accuracy model Q4_K_M (1.34 GB, ≈4.6×, ≈1.5 GB RSS). The GGUF files
 are intentionally not committed; download them with the command above.
+
+GitHub release assets:
+<https://github.com/rn0x/transcriber-bot/releases/tag/models-v1>
+
+```bash
+npm run download:models -- --source github
+```
 
 ### Docker (recommended for production)
 

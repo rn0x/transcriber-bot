@@ -13,6 +13,7 @@
 | RAM | 24 GB total / ≈15 GB free |
 | Model | `cohere-transcribe-2.0-nano-Q8_0.gguf` (503 MB actual) loaded and tested |
 | Accurate model | `cohere-transcribe-2.0-Q4_K_M.gguf` (1.34 GB) loaded and tested: 11s JFK, 4.56×, RSS 1.5 GB |
+| Model distribution | GitHub Release `models-v1` with both GGUF assets and SHA-256 checksums; `npm run download:models -- --source github` |
 | ASR smoke test | 11-second JFK WAV → correct text, 22 word timestamps, ≈10.8× realtime |
 | 30-minute ASR test | 3×600s segments → 3,600 words, 57 segments in 171s (10.55×), RSS 694 MB |
 | Docker image | `transcriber-bot:local` built with Docker 29.1.3 (WSL Ubuntu 26.04); both models load on Linux CPU; nano inference produced the JFK text in 2.6s |
