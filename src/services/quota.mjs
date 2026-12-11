@@ -79,12 +79,12 @@ export function createQuotaService(db, config, settings) {
   }
 
   function freeAttemptsRemaining(user) {
-    const limit = settings.get('free_attempts');
+    const limit = settings.get('free_attempts') + Number(user.bonus_attempts || 0);
     return Math.max(0, limit - Number(user.free_used || 0));
   }
 
   function freeAttemptsExhausted(user) {
-    return Number(user.free_used || 0) >= settings.get('free_attempts');
+    return Number(user.free_used || 0) >= settings.get('free_attempts') + Number(user.bonus_attempts || 0);
   }
 
   return {

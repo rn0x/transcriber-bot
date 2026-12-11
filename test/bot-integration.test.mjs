@@ -164,7 +164,7 @@ async function waitForJob(db, predicate = 'status = \'done\'', timeoutMs = 20_00
 }
 
 test('voice message is transcribed locally and consumes exactly one free attempt', { timeout: 60_000 }, async (t) => {
-  const { mock, db, services, send, voiceMessage, user } = await setup(t);
+  const { mock, db, services, send, sendCallback, voiceMessage, user } = await setup(t);
   const from = user(1);
   await send(voiceMessage(), from);
   const job = await waitForJob(db);
@@ -178,6 +178,10 @@ test('voice message is transcribed locally and consumes exactly one free attempt
   const sent = mock.messages.filter((message) => message.chat?.id === 1).map((message) => message.text ?? '');
   assert.ok(sent.some((text) => text.includes('السلام عليكم')), 'transcript should be delivered as text');
   assert.ok(mock.calls.some((call) => call.method === 'sendMessage'));
+
+  await sendCallback(`fmt:${job.id}:txt`, from);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.ok(mock.callsOf('sendDocument').length >= 1, 'owner should be able to request a TXT document');
 });
 
 test('a cached file is delivered again without consuming another attempt', { timeout: 60_000 }, async (t) => {

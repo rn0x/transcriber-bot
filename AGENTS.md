@@ -93,8 +93,10 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
   If no channel is mandatory, membership in at least one enabled channel is
   enough. Default seeded channels are mandatory.
 - **Free attempts vs daily quota.** Free attempts limit users before the
-  subscription gate. `DAILY_MINUTES` applies only to subscribed users; VIP and
-  admins are unlimited. Usage is recorded for every successful job.
+  subscription gate; admins can grant `bonus_attempts`, so effective remaining
+  is `base + bonus - free_used`. `DAILY_MINUTES` applies only to subscribed
+  users; VIP and admins are unlimited. Usage is recorded for every successful
+  job.
 - **No charge on failure/cancel/cache hit.** `free_used` and `usage_daily` are
   updated only after successful delivery.
 - **Result cache is per user.** The primary key is

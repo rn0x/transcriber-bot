@@ -59,6 +59,16 @@ test('free attempts decrement and the subscribed daily quota applies', () => {
   assert.equal(check.ok, true);
   assert.equal(check.unlimited, true);
 
+  users.setVip(1, false);
+  users.resetFreeUsed(1);
+  for (let i = 0; i < 5; i += 1) users.addFreeUsed(1);
+  assert.equal(quota.freeAttemptsExhausted(users.getUser(1)), true);
+  users.grantAttempts(1, 2);
+  assert.equal(quota.freeAttemptsRemaining(users.getUser(1)), 2);
+  assert.equal(quota.freeAttemptsExhausted(users.getUser(1)), false);
+  users.resetFreeUsed(1);
+  assert.equal(quota.freeAttemptsRemaining(users.getUser(1)), 5);
+
   settings.set('daily_minutes', 10);
   users.setVip(1, false);
   check = quota.check(users.getUser(1), 60, { subscribed: true });

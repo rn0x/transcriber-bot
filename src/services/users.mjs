@@ -32,8 +32,8 @@ export function createUsersService(db, config) {
   const updateVip = db.prepare('UPDATE users SET is_vip = ? WHERE id = ?');
   const updateDaily = db.prepare('UPDATE users SET daily_minutes = ? WHERE id = ?');
   const updateFreeUsed = db.prepare('UPDATE users SET free_used = free_used + ? WHERE id = ?');
-  const grantAttemptsStmt = db.prepare('UPDATE users SET free_used = MAX(0, free_used - ?) WHERE id = ?');
-  const stmtResetFreeUsed = db.prepare('UPDATE users SET free_used = 0 WHERE id = ?');
+  const grantAttemptsStmt = db.prepare('UPDATE users SET bonus_attempts = bonus_attempts + ? WHERE id = ?');
+  const stmtResetFreeUsed = db.prepare('UPDATE users SET free_used = 0, bonus_attempts = 0 WHERE id = ?');
   const countAll = db.prepare('SELECT COUNT(*) AS n FROM users');
   const countBanned = db.prepare('SELECT COUNT(*) AS n FROM users WHERE is_banned = 1');
   const listRecent = db.prepare('SELECT * FROM users ORDER BY last_seen_at DESC LIMIT ?');

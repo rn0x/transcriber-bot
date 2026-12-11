@@ -69,8 +69,9 @@ docs (16 kHz mono PCM, `transcriptStyle`, `timestamps`, 14 languages).
 ## 3. Database schema
 
 - `users`: id PK, username, first_name, language (`ar|en`), is_admin,
-  is_banned, free_used, is_vip, daily_minutes (nullable override), output_format,
-  muted_until, created_at, last_seen_at. Indexes: username, last_seen, banned.
+  is_banned, free_used, bonus_attempts, is_vip, daily_minutes (nullable
+  override), output_format, muted_until, created_at, last_seen_at. Indexes:
+  username, last_seen, banned.
 - `admins`: user_id PK, added_by, created_at. Union with `ADMIN_IDS`.
 - `channels`: id PK, chat_id UNIQUE, username, title, invite_link, enabled,
   require_all, last_error, last_checked_at, created_at. Index: enabled.

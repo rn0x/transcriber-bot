@@ -168,6 +168,10 @@ export function createSubscriptionService({ db, config, settings, api, logger, n
     const key = `${channel.id}:${errorInfo.description}`;
     const last = lastNotified.get(key) ?? 0;
     if (Date.now() - last < NOTIFY_INTERVAL_MS) return;
+    if (lastNotified.size > 200) {
+      const oldest = lastNotified.keys().next().value;
+      if (oldest !== undefined) lastNotified.delete(oldest);
+    }
     lastNotified.set(key, Date.now());
     logger.error(
       { channelId: channel.id, chatId: channel.chat_id, errorCode: errorInfo.code, description: errorInfo.description },

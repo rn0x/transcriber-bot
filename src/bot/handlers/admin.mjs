@@ -463,7 +463,6 @@ export function createAdminHandlers(deps) {
     }
     if (state.action === 'broadcast') {
       pending.delete(ctx.from.id);
-      if (text.startsWith('/')) return next();
       let created;
       try {
         created = broadcast.create(ctx.from.id, ctx.chat.id, ctx.message.message_id);
