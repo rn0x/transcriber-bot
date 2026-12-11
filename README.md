@@ -113,7 +113,8 @@ docker compose up -d --build
 
 `docker-compose.yml` يضبط `TELEGRAM_API_ROOT=http://telegram-bot-api:8081`
 ويحفظ ملفات الخدمة في volume دائم، ويشارك نفس volume مع البوت للقراءة المباشرة
-للملفات الكبيرة (مع fallback إلى HTTP).
+للملفات الكبيرة (مع fallback إلى HTTP). يعمل البوت بـ uid/gid 101 (نفس مستخدم
+صورة telegram-bot-api) حتى يستطيع قراءة الملفات المملوكة له.
 
 ### القنوات والاشتراك
 
@@ -299,7 +300,8 @@ docker compose logs -f bot
 
 Compose runs the bot plus `aiogram/telegram-bot-api` with a persistent volume,
 shares that volume read-only with the bot for direct large-file reads (HTTP
-fallback), and sets `TELEGRAM_API_ROOT=http://telegram-bot-api:8081`.
+fallback), sets `TELEGRAM_API_ROOT=http://telegram-bot-api:8081`, and runs the
+bot as uid/gid 101 to match the Bot API server's file ownership.
 
 ### Channels
 

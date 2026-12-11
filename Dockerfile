@@ -17,14 +17,14 @@ RUN apt-get update \
     libgomp1 \
     tini \
   && rm -rf /var/lib/apt/lists/* \
-  && groupadd --system --gid 10001 bot \
-  && useradd --system --uid 10001 --gid bot --home-dir /app --shell /usr/sbin/nologin bot
+  && (groupadd --system --gid 101 bot 2>/dev/null || true) \
+  && (useradd --system --uid 101 --gid 101 --home-dir /app --shell /usr/sbin/nologin bot 2>/dev/null || true)
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN mkdir -p /app/data /app/models \
-  && chown -R bot:bot /app/data /app/models
-USER bot
+  && chown -R 101:101 /app/data /app/models
+USER 101:101
 ENV NODE_ENV=production
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
   CMD ["node", "scripts/healthcheck.mjs"]
