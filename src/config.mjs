@@ -135,7 +135,6 @@ function loadConfig(overrides = {}) {
     ffprobePath: process.env.FFPROBE_PATH || 'ffprobe',
     maxTelegramMessageLength: 3800,
     subscriptionCacheTtlMs: 10 * 60 * 1000,
-    activeJobStaleMs: 10 * 60 * 1000,
     tmpMaxAgeMs: 60 * 60 * 1000,
     maxActiveJobsPerUser: 1,
     workerMaxQueue: 1,

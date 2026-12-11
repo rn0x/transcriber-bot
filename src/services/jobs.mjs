@@ -114,7 +114,7 @@ export function createJobsService({
   `);
   const setMessageId = db.prepare('UPDATE jobs SET message_id = ?, updated_at = ? WHERE id = ?');
   const staleProcessing = db.prepare(`
-    SELECT * FROM jobs WHERE status = 'processing' AND updated_at < ?
+    SELECT * FROM jobs WHERE status = 'processing'
   `);
   const queuedJobs = db.prepare("SELECT * FROM jobs WHERE status = 'queued' ORDER BY created_at ASC");
   const upsertResult = db.prepare(`
@@ -592,8 +592,10 @@ export function createJobsService({
   }
 
   async function recover() {
-    const cutoff = new Date(Date.now() - config.activeJobStaleMs).toISOString();
-    const stale = staleProcessing.all(cutoff);
+    // This process is the only queue owner. Every row left in "processing"
+    // belongs to a previous (crashed or stopped) process and is orphaned; the
+    // attempts counter prevents an endless crash/restart loop.
+    const stale = staleProcessing.all();
     for (const job of stale) {
       if (job.attempts >= 3) {
         setFailed.run('STALE_JOB', 'job was stuck in processing', nowIso(), nowIso(), job.id);

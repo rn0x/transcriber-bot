@@ -154,7 +154,7 @@ test('stale processing jobs are requeued and completed after restart', { timeout
   start();
   await jobs.queue.onIdle();
   db.prepare("UPDATE jobs SET status = 'processing', updated_at = ? WHERE id = ?").run(
-    new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+    new Date().toISOString(),
     job.id,
   );
   await jobs.recover();

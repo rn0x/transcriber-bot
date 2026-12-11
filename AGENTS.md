@@ -112,7 +112,9 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
 - **ASR language is fixed by `ASR_LANGUAGE`.** UI language and transcription
   language are independent; the default is Arabic per requirements.
 - **Graceful shutdown requeues.** After a 12s drain, processing jobs are set back
-  to `queued` in SQLite so the next start recovers them.
+  to `queued` in SQLite so the next start recovers them. On startup, every
+  `processing` row is considered orphaned and requeued (single-instance queue);
+  after three attempts it fails with a user notice.
 - **Broadcast cursor.** Progress is stored in `broadcasts.cursor_user_id`, so a
   restart resumes exactly after the last processed user. Blocked users count as
   failed and are skipped.

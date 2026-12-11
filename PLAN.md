@@ -124,7 +124,7 @@ PRAGMAs: `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`,
 | Daily quota insufficient | Reject with used/remaining; no job |
 | ASR model missing / OOM / timeout | Worker terminated, job failed, admins notified; no charge |
 | Worker crash | Pending segment rejected, worker respawns next task |
-| Process restart | `processing` older than 10 min requeued; `queued` jobs re-added |
+| Process restart | Every `processing` row is orphaned and requeued at startup; attempts>3 fails with a user notice |
 | User cancels | Abort controller, files removed, no charge |
 | Broadcast 429 | Honor `retry_after`, retry up to 5 attempts, cursor persisted |
 | Shutdown | Stop polling, drain 12s, requeue leftovers, close DB within 15s |
