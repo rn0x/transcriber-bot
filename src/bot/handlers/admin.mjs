@@ -188,10 +188,12 @@ export function createAdminHandlers(deps) {
     try {
       const member = await botInstance.api.getChatMember(channel.chat_id, botId);
       const status = String(member?.status ?? '');
-      const ok = ['creator', 'administrator', 'member'].includes(status);
+      // getChatMember for arbitrary users requires the bot to be an
+      // administrator; "member" is not enough and causes CHAT_ADMIN_REQUIRED.
+      const ok = ['creator', 'administrator'].includes(status);
       if (!ok) {
-        subscription.markError(channel.id, `bot status: ${status}`);
-        return { ok: false, error: `bot status: ${status}` };
+        subscription.markError(channel.id, `bot status: ${status}; administrator required`);
+        return { ok: false, error: `bot status: ${status}; administrator required` };
       }
       subscription.markError(channel.id, null);
       return { ok: true, status };
