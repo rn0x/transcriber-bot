@@ -311,7 +311,7 @@ export function createJobsService({
     if (internalCodes.includes(appError.code)) {
       await adminNotifier
         .sendToAdmins(appError.code === 'MODEL_MISSING' ? 'adminAlerts.modelMissing' : 'adminAlerts.jobFailed', {
-          path: config.asrModelPath,
+          path: settings.get('accurate_mode') ? config.asrAccurateModelPath : config.asrModelPath,
           jobId: job.id,
           userId: job.user_id,
           error: `${appError.code}: ${appError.message}`.slice(0, 500),

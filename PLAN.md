@@ -17,7 +17,7 @@
 | ASR smoke test | 11-second JFK WAV → correct text, 22 word timestamps, ≈10.8× realtime |
 | 30-minute ASR test | 3×600s segments → 3,600 words, 57 segments in 171s (10.55×), RSS 694 MB |
 | Docker image | `transcriber-bot:local` built with Docker 29.1.3 (WSL Ubuntu 26.04); both models load on Linux CPU; nano inference produced the JFK text in 2.6s |
-| Docker model bootstrap | Entrypoint auto-downloads missing GGUF files on first start (`AUTO_DOWNLOAD_MODELS=all`), verifies SHA-256, then drops to UID 101 |
+| Docker model bootstrap | Entrypoint auto-downloads missing GGUF files into the `models-data` volume on first start (`AUTO_DOWNLOAD_MODELS=all`), verifies SHA-256, then drops to UID 101 |
 
 Package versions were read from the npm registry and official docs before use:
 grammY 1.48, better-sqlite3 13.2, transcribe-cpp 0.6.0, p-queue 10, pino 10.4,

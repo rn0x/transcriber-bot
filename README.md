@@ -102,6 +102,14 @@ AUTO_DOWNLOAD_MODELS=all
 التنزيل يتم من GitHub Release أولًا ثم Hugging Face كبديل، مع التحقق من SHA-256.
 أول تشغيل قد يستغرق عدة دقائق حسب سرعة السيرفر (≈1.8GB).
 
+داخل Docker تُحفظ الموديلات في volume مستقل اسمه `models-data`، وليس داخل مجلد
+المشروع، حتى لا تُحذف عند إعادة نشر المشروع من aaPanel.
+
+```bash
+docker compose exec bot ls -lh /app/models
+docker volume ls | grep models-data
+```
+
 للتنزيل اليدوي/المسبق:
 
 ```bash
@@ -348,7 +356,14 @@ npm run download:models -- --source github
 
 The Docker entrypoint automatically downloads missing models on first start
 (`AUTO_DOWNLOAD_MODELS=all` by default; use `fast` for nano only or `false`
-for manual/offline provisioning).
+for manual/offline provisioning). Models live in the `models-data` Docker
+volume, not inside the project directory, so aaPanel redeploys do not delete
+them.
+
+```bash
+docker compose exec bot ls -lh /app/models
+docker volume ls | grep models-data
+```
 
 ### Docker (recommended for production)
 

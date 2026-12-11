@@ -30,9 +30,10 @@ services:
       LOG_FILE: /app/data/bot.log
     volumes:
       - bot-data:/app/data
-      - ./models:/app/models
+      - models-data:/app/models
       - telegram-bot-api-data:/var/lib/telegram-bot-api:ro
 
 volumes:
   telegram-bot-api-data:
   bot-data:
+  models-data:

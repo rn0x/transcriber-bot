@@ -128,9 +128,10 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
   Telegram caps downloads at 20 MB.
 - **Docker auto-provisions models.** `docker-entrypoint.sh` downloads missing
   GGUF files from the GitHub release (Hugging Face fallback) before dropping
-  from root to UID 101 and starting Node. `AUTO_DOWNLOAD_MODELS=all|fast|false`
-  controls this; the healthcheck start period is 30 minutes to allow the first
-  download.
+  from root to UID 101 and starting Node. Models are stored in the named
+  `models-data` volume (not the repo directory) so aaPanel redeploys cannot
+  delete them. `AUTO_DOWNLOAD_MODELS=all|fast|false` controls this; the
+  healthcheck start period is 30 minutes to allow the first download.
 
 ## Security rules (non-negotiable)
 
