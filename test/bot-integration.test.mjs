@@ -249,6 +249,10 @@ test('rapid messages trigger rate limiting and end in an automatic ban', { timeo
   assert.equal(row.is_banned, 1);
   const violations = db.prepare('SELECT COUNT(*) AS n FROM rate_violations WHERE user_id = 3').get().n;
   assert.equal(violations, 5);
+  // The remaining burst is blocked by auth without crashing or consuming quota.
+  for (let index = 0; index < 14; index += 1) await sendCommand('/start', from);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 3').get().n, 0);
+  assert.equal(db.prepare('SELECT free_used FROM users WHERE id = 3').get().free_used, 0);
 });
 
 test('admin commands are protected and callback actions reject non-owners', { timeout: 30_000 }, async (t) => {
