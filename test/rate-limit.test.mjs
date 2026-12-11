@@ -57,6 +57,11 @@ test('job submissions are limited to one every 30 seconds', () => {
   const second = limiter.checkJob(2);
   assert.equal(second.allowed, false);
   assert.equal(second.reason, 'too_fast');
+  assert.equal(second.kind, 'job');
+  assert.equal(second.action, 'wait');
+  assert.ok(second.retryAfterMs > 0);
+  const violations = db.prepare('SELECT COUNT(*) AS n FROM rate_violations WHERE user_id = 2').get().n;
+  assert.equal(violations, 0, 'job pacing must not count as abuse');
   db.close();
 });
 

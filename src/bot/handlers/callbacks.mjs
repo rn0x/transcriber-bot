@@ -1,5 +1,5 @@
 import { AppError } from '../../utils/errors.mjs';
-import { parseCallbackData, queueEstimate, sendSubscriptionPrompt } from '../helpers.mjs';
+import { parseCallbackData, queueEstimate, rateLimitMessage, sendSubscriptionPrompt } from '../helpers.mjs';
 import { cancelKeyboard } from '../keyboards/index.mjs';
 
 export function registerCallbackHandlers(bot, deps) {
@@ -68,13 +68,9 @@ export function registerCallbackHandlers(bot, deps) {
       try {
         const jobRate = rateLimiter.checkJob(user.id);
         if (!jobRate.allowed) {
-          let key = 'errors.rateLimited';
-          if (jobRate.action === 'ban') key = 'errors.rateBanned';
-          else if (jobRate.action === 'mute') key = 'errors.rateMuted';
-          else if (jobRate.action === 'warn') key = 'errors.rateWarning';
-          const params = jobRate.action === 'warn' ? { count: jobRate.count } : {};
+          const message = rateLimitMessage(i18n, language, jobRate);
           await ctx
-            .editMessageText(i18n.t(language, key, params), { parse_mode: 'HTML', reply_markup: undefined })
+            .editMessageText(message, { parse_mode: 'HTML', reply_markup: undefined })
             .catch(() => {});
           return;
         }

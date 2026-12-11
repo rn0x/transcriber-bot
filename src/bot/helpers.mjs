@@ -141,6 +141,23 @@ export function buildProgressText(i18n, language, { percent, stage, segment, tot
   return lines.join('\n');
 }
 
+export function rateLimitMessage(i18n, language, result) {
+  const seconds = Math.max(1, Math.ceil((Number(result.retryAfterMs) || 0) / 1000));
+  let key = 'errors.rateMessageTooFast';
+  if (result.reason === 'too_many') key = 'errors.rateTooMany';
+  else if (result.kind === 'job') key = 'errors.rateJobTooFast';
+
+  const lines = [i18n.t(language, key, { seconds })];
+  if (result.action === 'warn') {
+    lines.push(i18n.t(language, 'errors.rateWarningCount', { count: result.count }));
+  } else if (result.action === 'mute') {
+    lines.push(i18n.t(language, 'errors.rateMuteCount', { count: result.count }));
+  } else if (result.action === 'ban') {
+    lines.push(i18n.t(language, 'errors.rateBanCount', { count: result.count }));
+  }
+  return lines.join('\n\n');
+}
+
 export async function sendSubscriptionPrompt(api, i18n, language, check, chatId) {
   const bodyKey = check.requiredMissing?.length ? 'subscription.bodyRequired' : 'subscription.bodyOptional';
   const text = [

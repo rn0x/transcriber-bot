@@ -233,6 +233,28 @@ test('a cached file is delivered again without consuming another attempt', { tim
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs').get().n, 1);
 });
 
+test('a second file within 30s gets a clear wait message without a violation', { timeout: 30_000 }, async (t) => {
+  const { mock, db, send, pickLanguage, voiceMessage, user } = await setup(t);
+  const from = user(11);
+  await send(voiceMessage('pacing-one'), from);
+  await pickLanguage(from, 'auto');
+  await waitForJob(db);
+  await new Promise((resolve) => setTimeout(resolve, 2200));
+  await send(voiceMessage('pacing-two'), from);
+  await pickLanguage(from, 'auto');
+  await new Promise((resolve) => setTimeout(resolve, 300));
+
+  const notice = mock.messages.find(
+    (message) =>
+      message.chat?.id === 11 &&
+      String(message.text ?? '').includes('لا يمكن بدء تفريغ جديد'),
+  );
+  assert.ok(notice, 'the wait message should explain the 30s job pacing');
+  const violations = db.prepare('SELECT COUNT(*) AS n FROM rate_violations WHERE user_id = 11').get().n;
+  assert.equal(violations, 0, 'job pacing must not create a rate-limit violation');
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 11').get().n, 1);
+});
+
 test('the subscription gate blocks non-members and the retry button verifies membership', { timeout: 60_000 }, async (t) => {
   const { mock, db, services, send, sendCallback, voiceMessage, user } = await setup(t);
   const from = user(2);

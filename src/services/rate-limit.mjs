@@ -70,16 +70,24 @@ export function createRateLimiter({ db, users, audit, config, logger }) {
     return { action, count };
   }
 
-  function checkKind(userId, kind, minIntervalMs, maxPerWindow) {
+  function checkKind(userId, kind, minIntervalMs, maxPerWindow, { countViolation = true } = {}) {
     if (users.isAdmin(userId)) return { allowed: true, admin: true };
     const now = Date.now();
     cleanup(now);
     const times = getBucket(userId, kind, now);
-    const tooFast = times.length > 0 && now - times[times.length - 1] < minIntervalMs;
+    const sinceLast = times.length > 0 ? now - times[times.length - 1] : Number.POSITIVE_INFINITY;
+    const tooFast = sinceLast < minIntervalMs;
     const tooMany = times.length >= maxPerWindow;
     if (tooFast || tooMany) {
+      const reason = tooMany ? 'too_many' : 'too_fast';
+      const retryAfterMs = tooMany
+        ? Math.max(0, WINDOW_MS - (now - times[0]))
+        : Math.max(0, minIntervalMs - sinceLast);
+      if (!countViolation) {
+        return { allowed: false, reason, kind, retryAfterMs, action: 'wait' };
+      }
       const violation = recordViolation(userId, kind);
-      return { allowed: false, reason: tooFast ? 'too_fast' : 'too_many', ...violation };
+      return { allowed: false, reason, kind, retryAfterMs, ...violation };
     }
     times.push(now);
     return { allowed: true, remaining: Math.max(0, maxPerWindow - times.length) };
@@ -90,7 +98,11 @@ export function createRateLimiter({ db, users, audit, config, logger }) {
   }
 
   function checkJob(userId) {
-    return checkKind(userId, 'job', JOB_MIN_INTERVAL_MS, Number.MAX_SAFE_INTEGER);
+    // Pacing a second file is normal behavior, not abuse: wait without a
+    // violation, mute, or ban.
+    return checkKind(userId, 'job', JOB_MIN_INTERVAL_MS, Number.MAX_SAFE_INTEGER, {
+      countViolation: false,
+    });
   }
 
   function isMuted(user) {
