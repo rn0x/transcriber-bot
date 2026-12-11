@@ -264,17 +264,17 @@ test('rapid messages trigger rate limiting and end in an automatic ban', { timeo
   const muted = db.prepare('SELECT muted_until, is_banned FROM users WHERE id = 3').get();
   assert.ok(muted.muted_until > Date.now(), 'third violation should mute for 10 minutes');
   assert.equal(muted.is_banned, 0);
-  // Simulate the mute expiring, then two more violations within 24h.
-  db.prepare('UPDATE users SET muted_until = NULL WHERE id = 3').run();
-  await sendCommand('/start', from);
-  db.prepare('UPDATE users SET muted_until = NULL WHERE id = 3').run();
-  await sendCommand('/start', from);
+  // Simulate each 10-minute mute expiring; the 10th violation bans the user.
+  for (let index = 0; index < 7; index += 1) {
+    db.prepare('UPDATE users SET muted_until = NULL WHERE id = 3').run();
+    await sendCommand('/start', from);
+  }
   const row = db.prepare('SELECT is_banned FROM users WHERE id = 3').get();
   assert.equal(row.is_banned, 1);
   const violations = db.prepare('SELECT COUNT(*) AS n FROM rate_violations WHERE user_id = 3').get().n;
-  assert.equal(violations, 5);
-  // The remaining burst is blocked by auth without crashing or consuming quota.
-  for (let index = 0; index < 14; index += 1) await sendCommand('/start', from);
+  assert.equal(violations, 10);
+  // The remaining burst (20 messages total) is blocked without quota use.
+  for (let index = 0; index < 9; index += 1) await sendCommand('/start', from);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE user_id = 3').get().n, 0);
   assert.equal(db.prepare('SELECT free_used FROM users WHERE id = 3').get().free_used, 0);
 });

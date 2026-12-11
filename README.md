@@ -93,7 +93,8 @@ npm run download:models -- --profile all
 
 المصدر الرسمي: `handy-computer/cohere-transcribe-2.0-nano-gguf` و
 `handy-computer/cohere-transcribe-2.0-gguf` على Hugging Face. الموديل يعمل
-على WAV أحادي 16kHz، والبوت يحوّل تلقائيًا عبر ffmpeg.
+على WAV أحادي 16kHz، والبوت يحوّل تلقائيًا عبر ffmpeg. تم تنزيل الموديلين
+واختبارهما محليًا؛ الموديل الدقيق ≈1.34GB وسرعته ≈4.6× وذاكرته ≈1.5GB.
 
 ### Local Bot API (اختياري لكن مطلوب لـ 2GB)
 
@@ -291,6 +292,9 @@ cp .env.example .env
 npm run download:models
 npm start
 ```
+
+Both models were downloaded and verified locally: nano Q8_0 (503 MB, ≈10.8×)
+and the accuracy model Q4_K_M (1.34 GB, ≈4.6×, ≈1.5 GB RSS).
 
 ### Docker (recommended for production)
 

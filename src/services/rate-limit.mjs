@@ -6,7 +6,7 @@ const MESSAGE_MAX_PER_MINUTE = 10;
 const JOB_MIN_INTERVAL_MS = 30_000;
 const VIOLATION_WINDOW_HOURS = 24;
 const MUTE_MS = 10 * 60 * 1000;
-const BAN_AFTER = 5;
+const BAN_AFTER = 10;
 
 export function createRateLimiter({ db, users, audit, config, logger }) {
   const buckets = new Map();

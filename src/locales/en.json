@@ -156,7 +156,7 @@
     "muted": "You are temporarily muted until {{until}}. Try again later.",
     "maintenance": "🛠 The bot is under maintenance. Try again later.",
     "rateLimited": "Please slow down. Wait a moment and try again.",
-    "rateWarning": "⚠️ Rate limit exceeded. This is warning {{count}} of 5; continued abuse may lead to a mute or ban.",
+    "rateWarning": "⚠️ Rate limit exceeded. This is warning {{count}} of 10; continued abuse may lead to a mute or ban.",
     "rateMuted": "You have been muted for 10 minutes for exceeding the rate limit.",
     "rateBanned": "You have been automatically banned for repeated rate-limit violations.",
     "unsupportedMedia": "Unsupported file type.",

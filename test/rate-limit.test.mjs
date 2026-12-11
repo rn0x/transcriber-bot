@@ -28,15 +28,15 @@ test('rapid messages escalate from warning to mute to automatic ban', () => {
   users.ensureUser({ id: 1, first_name: 'U', language_code: 'ar' });
   assert.equal(limiter.checkMessage(1).allowed, true);
   const actions = [];
-  for (let index = 0; index < 5; index += 1) actions.push(limiter.checkMessage(1));
+  for (let index = 0; index < 10; index += 1) actions.push(limiter.checkMessage(1));
   assert.equal(actions[0].action, 'warn');
   assert.equal(actions[0].count, 1);
   assert.equal(actions[1].action, 'warn');
   assert.equal(actions[2].action, 'mute');
-  assert.equal(actions[4].action, 'ban');
+  assert.equal(actions[9].action, 'ban');
   assert.equal(users.getUser(1).is_banned, 1);
   const violations = db.prepare('SELECT COUNT(*) AS n FROM rate_violations WHERE user_id = 1').get().n;
-  assert.equal(violations, 5);
+  assert.equal(violations, 10);
   db.close();
 });
 

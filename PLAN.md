@@ -12,6 +12,7 @@
 | CPU | 8 cores / 12 threads |
 | RAM | 24 GB total / ≈15 GB free |
 | Model | `cohere-transcribe-2.0-nano-Q8_0.gguf` (503 MB actual) loaded and tested |
+| Accurate model | `cohere-transcribe-2.0-Q4_K_M.gguf` (1.34 GB) loaded and tested: 11s JFK, 4.56×, RSS 1.5 GB |
 | ASR smoke test | 11-second JFK WAV → correct text, 22 word timestamps, ≈10.8× realtime |
 | 30-minute ASR test | 3×600s segments → 3,600 words, 57 segments in 171s (10.55×), RSS 694 MB |
 
@@ -201,7 +202,7 @@ the included mock server exercises the exact Bot API methods.
   when using the CPU backend; the Dockerfile installs it.
 - `require_all` semantics were ambiguous; documented and tested as “mandatory
   channel” flags (see AGENTS.md).
-- Automatic ban after five rate-limit violations requires five violations in
+- Automatic ban after ten rate-limit violations requires ten violations in
   24h; each mute blocks further messages for 10 minutes, so the ban can take
   several mute cycles. This is intentional to avoid punishing a single burst.
 - No webhook/multi-instance support; use one bot instance (SQLite + queue are

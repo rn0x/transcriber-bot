@@ -120,7 +120,8 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
   failed and are skipped.
 - **Rate-limit callbacks are not throttled.** Chat messages are token-bucketed;
   inline button presses are user actions needed for subscription verification.
-  Job creation has its own 30s bucket.
+  Job creation has its own 30s bucket. Messages escalate: warnings, 10-minute
+  mute from the 3rd violation, automatic ban at 10 violations in 24 hours.
 - **Local Bot API is required for >20 MB.** The downloader uses
   `TELEGRAM_API_ROOT/file/bot<token>/<file_path>`; without a local server
   Telegram caps downloads at 20 MB.
