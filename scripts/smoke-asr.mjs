@@ -1,9 +1,13 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import { TranscribeModel } from 'transcribe-cpp';
 import { parseWavHeader } from '../src/services/media.mjs';
 
-const modelPath = process.argv[2] || '/app/models/cohere-transcribe-2.0-nano-Q8_0.gguf';
-const wavPath = process.argv[3] || '/app/fixtures/jfk.wav';
+const modelDir = fs.existsSync('/app/models') ? '/app/models' : path.resolve('models');
+const fixtureDir = fs.existsSync('/app/fixtures') ? '/app/fixtures' : path.resolve('test/fixtures');
+const modelPath =
+  process.argv[2] || path.join(modelDir, 'cohere-transcribe-2.0-nano-Q8_0.gguf');
+const wavPath = process.argv[3] || path.join(fixtureDir, 'jfk.wav');
 const buffer = fs.readFileSync(wavPath);
 const header = parseWavHeader(buffer);
 if (header.sampleRate !== 16000 || header.channels !== 1 || header.bitsPerSample !== 16) {

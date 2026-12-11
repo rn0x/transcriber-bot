@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { TranscribeModel } from 'transcribe-cpp';
 
-const defaultDir = process.env.MODELS_DIR || '/app/models';
+const defaultDir =
+  process.env.MODELS_DIR || (fs.existsSync('/app/models') ? '/app/models' : path.resolve('models'));
 const files =
   process.argv.length > 2
     ? process.argv.slice(2)
