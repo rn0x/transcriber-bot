@@ -10,6 +10,7 @@ services:
       - telegram-bot-api-data:/var/lib/telegram-bot-api
 
   bot:
+    image: rn0x/transcriber-bot:latest
     build:
       context: .
       dockerfile: Dockerfile

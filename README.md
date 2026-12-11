@@ -233,6 +233,17 @@ docker compose up -d --build
 docker compose logs -f bot
 ```
 
+لنقل صورة مبنية مسبقًا بدل البناء على السيرفر:
+
+```bash
+# على جهاز البناء
+docker save rn0x/transcriber-bot:latest | gzip > transcriber-bot.tar.gz
+# ارفع الملف عبر مدير ملفات aaPanel ثم:
+gunzip -c transcriber-bot.tar.gz | docker load
+cd /opt/transcriber-bot
+docker compose up -d --no-build
+```
+
 تقدير الموارد (CPU 8 أنوية حديثة):
 
 | الوضع | RAM | السرعة | 30 دقيقة |
@@ -324,6 +335,17 @@ cp .env.example .env
 npm run download:models
 docker compose up -d --build
 docker compose logs -f bot
+```
+
+To transfer a prebuilt image instead of building on the server:
+
+```bash
+# on the build machine
+docker save rn0x/transcriber-bot:latest | gzip > transcriber-bot.tar.gz
+# upload via aaPanel File Manager, then on the server:
+gunzip -c transcriber-bot.tar.gz | docker load
+cd /opt/transcriber-bot
+docker compose up -d --no-build
 ```
 
 Compose runs the bot plus `aiogram/telegram-bot-api` with a persistent volume,
