@@ -1,0 +1,32 @@
+{
+  "name": "telegram-transcriber-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production Telegram bot that transcribes voice, audio and video locally with transcribe.cpp (GGUF) and SQLite.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "main": "src/index.mjs",
+  "scripts": {
+    "start": "node src/index.mjs",
+    "dev": "node --watch src/index.mjs",
+    "test": "node --test --test-concurrency=1 test/",
+    "test:soak": "node --test test/soak.test.mjs",
+    "check": "node scripts/check-syntax.mjs",
+    "lint": "npm run check",
+    "download:models": "node scripts/download-models.mjs",
+    "download:model": "node scripts/download-models.mjs",
+    "healthcheck": "node scripts/healthcheck.mjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^17.2.3",
+    "grammy": "^1.48.0",
+    "i18next": "^27.2.12",
+    "p-queue": "^10.0.0",
+    "pino": "^10.4.0",
+    "transcribe-cpp": "^0.6.0",
+    "zod": "^4.6.7"
+  }
+}
