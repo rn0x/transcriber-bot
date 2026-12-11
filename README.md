@@ -1,10 +1,16 @@
 # Telegram Audio/Video → Text Bot | بوت تفريغ الصوت والفيديو
 
+![Transcriber Bot — local speech-to-text social preview](assets/social-preview.png)
+
 Production-ready Telegram bot that transcribes voice, audio, video and
 video notes **locally** with [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp)
 GGUF models — no cloud ASR, no audio leaves your server.
 
 Repository: <https://github.com/rn0x/transcriber-bot>
+
+Social preview: [`assets/social-preview.png`](assets/social-preview.png) (1280×640,
+generated from `assets/social-preview.html`). To activate it on GitHub, open
+**Settings → Social preview → Edit** and upload the PNG.
 
 بوت تيليجرام إنتاجي يفرّغ الرسائل الصوتية والملفات الصوتية والمرئية إلى نص
 **محليًا** باستخدام موديلات GGUF عبر transcribe.cpp، دون إرسال الصوت إلى أي
