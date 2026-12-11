@@ -4,6 +4,8 @@ Production-ready Telegram bot that transcribes voice, audio, video and
 video notes **locally** with [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp)
 GGUF models — no cloud ASR, no audio leaves your server.
 
+Repository: <https://github.com/rn0x/transcriber-bot>
+
 بوت تيليجرام إنتاجي يفرّغ الرسائل الصوتية والملفات الصوتية والمرئية إلى نص
 **محليًا** باستخدام موديلات GGUF عبر transcribe.cpp، دون إرسال الصوت إلى أي
 خدمة سحابية.
