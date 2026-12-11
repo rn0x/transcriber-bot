@@ -1,6 +1,5 @@
 import {
   escapeHtml,
-  formatClock,
   formatSrtTime,
   formatVttTime,
   normalizeWhitespace,
@@ -198,7 +197,8 @@ function buildSrt(payload, { vtt = false } = {}) {
   return `${lines.join('\n').trim()}\n`;
 }
 
-export function createFormatterService({ config } = {}) {
+export function createFormatterService({ config, i18n } = {}) {
+  if (!i18n) throw new Error('createFormatterService requires an i18n instance');
   function payloadFromJob(job, result) {
     return {
       job_id: job.id,
@@ -265,21 +265,11 @@ export function createFormatterService({ config } = {}) {
     const chunks = splitText(payload.text || '', config?.maxTelegramMessageLength ?? 3800);
     const total = chunks.length;
     return chunks.map((chunk, index) => {
-      const label = language === 'ar' ? `جزء ${index + 1}/${total}` : `Part ${index + 1}/${total}`;
+      const label = i18n.t(language, 'result.partLabel', { current: index + 1, total });
       const safeChunk = escapeHtml(chunk);
-      return total === 1 ? safeChunk : `<b>${label}</b>\n\n${safeChunk}`;
+      return total === 1 ? safeChunk : `<b>${escapeHtml(label)}</b>\n\n${safeChunk}`;
     });
   }
 
-  function summaryLine(payload, language = 'ar') {
-    const duration = Math.round(Number(payload.duration_sec) || 0);
-    const minutes = Math.floor(duration / 60);
-    const seconds = duration % 60;
-    if (language === 'ar') {
-      return `المدة: ${minutes}:${String(seconds).padStart(2, '0')} • الكلمات: ${normalizedWords(payload).length} • الموديل: ${payload.model}`;
-    }
-    return `Duration: ${formatClock(duration * 1000)} • Words: ${normalizedWords(payload).length} • Model: ${payload.model}`;
-  }
-
-  return { payloadFromJob, buildDocument, buildTextChunks, summaryLine, buildSrt, buildSql, buildJson };
+  return { payloadFromJob, buildDocument, buildTextChunks, buildSrt, buildSql, buildJson };
 }

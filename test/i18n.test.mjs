@@ -42,7 +42,7 @@ function walk(directory, files = []) {
 }
 
 test('statically referenced translation keys exist', () => {
-  const namespaces = new Set(['common', 'languages', 'formats', 'start', 'help', 'settings', 'media', 'queue', 'progress', 'result', 'subscription', 'quota', 'errors', 'admin', 'adminAlerts', 'broadcast', 'format']);
+  const namespaces = new Set(['common', 'languages', 'commands', 'formats', 'start', 'help', 'settings', 'media', 'queue', 'progress', 'result', 'subscription', 'quota', 'errors', 'admin', 'adminAlerts', 'broadcast', 'format']);
   const pattern = /(['"`])([a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+)\1/g;
   const missing = new Set();
   const files = [...walk(path.resolve('src')), path.resolve('scripts')];

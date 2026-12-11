@@ -25,6 +25,13 @@
     "ar": "العربية",
     "en": "English"
   },
+  "commands": {
+    "start": "Start the bot",
+    "help": "Help and limits",
+    "settings": "Settings",
+    "account": "Usage and quota",
+    "cancel": "Cancel the current job"
+  },
   "formats": {
     "text": "Text in chat",
     "txt": "TXT file",
@@ -113,7 +120,8 @@
     "moreFormats": "Choose another format:",
     "truncatedNote": "Note: some segments reached the length cap; a small part of the text may be missing.",
     "formatButton": "📄 {{format}}",
-    "expires": "The result stays available for {{hours}} hours."
+    "expires": "The result stays available for {{hours}} hours.",
+    "partLabel": "Part {{current}}/{{total}}"
   },
   "subscription": {
     "title": "🔒 <b>Subscription required</b>",
@@ -208,6 +216,7 @@
       "testOk": "✅ Channel test passed: the bot can read membership.",
       "testFail": "❌ Channel test failed: {{error}}",
       "notFound": "Channel not found.",
+      "addFailed": "Could not add the channel: {{error}}",
       "prompt": "Add a channel with:\n/addchannel @username\n/addchannel -1001234567890 https://t.me/+invite\n\nThen add the bot as an administrator in the channel."
     },
     "settings": {

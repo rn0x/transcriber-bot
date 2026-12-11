@@ -1,4 +1,4 @@
-import { escapeHtml, formatDuration, truncate } from '../../utils/text.mjs';
+import { formatDuration, truncate } from '../../utils/text.mjs';
 import { formatIsoForUser } from '../../utils/time.mjs';
 import {
   adminChannelsKeyboard,
@@ -378,7 +378,10 @@ export function createAdminHandlers(deps) {
       }
       await sendChannels(ctx);
     } catch (error) {
-      await ctx.reply(escapeHtml(truncate(error.message, 300)), { parse_mode: 'HTML' });
+      await ctx.reply(
+        i18n.t(ctx.state.language, 'admin.channels.addFailed', { error: truncate(error.message, 300) }),
+        { parse_mode: 'HTML' },
+      );
     }
   });
 

@@ -51,7 +51,7 @@ export async function createBot({ config, db, logger, i18n, overrides = {} }) {
   const downloader = overrides.downloader ?? createDownloadService({ config, api: bot.api, logger });
   const media = overrides.media ?? createMediaService({ config, logger });
   const transcriber = overrides.transcriber ?? createTranscribeService({ config, logger });
-  const formatter = createFormatterService({ config });
+  const formatter = createFormatterService({ config, i18n });
   const jobs = createJobsService({
     db,
     config,
@@ -138,13 +138,14 @@ export async function createBot({ config, db, logger, i18n, overrides = {} }) {
   });
 
   try {
-    await bot.api.setMyCommands([
-      { command: 'start', description: 'Start / بدء' },
-      { command: 'help', description: 'Help / مساعدة' },
-      { command: 'settings', description: 'Settings / الإعدادات' },
-      { command: 'account', description: 'Usage and quota / حسابي' },
-      { command: 'cancel', description: 'Cancel current job / إلغاء' },
-    ]);
+    const commands = ['start', 'help', 'settings', 'account', 'cancel'];
+    await bot.api.setMyCommands(
+      commands.map((command) => ({ command, description: i18n.t('en', `commands.${command}`) })),
+    );
+    await bot.api.setMyCommands(
+      commands.map((command) => ({ command, description: i18n.t('ar', `commands.${command}`) })),
+      { language_code: 'ar' },
+    );
   } catch (error) {
     logger.warn({ err: error }, 'failed to set bot commands');
   }

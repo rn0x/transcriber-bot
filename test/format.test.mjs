@@ -9,6 +9,10 @@ import {
   escapeHtml,
 } from '../src/utils/text.mjs';
 import { createFormatterService } from '../src/services/format.mjs';
+import { createI18n } from '../src/services/i18n.mjs';
+
+const i18n = await createI18n();
+const formatter = createFormatterService({ config: { maxTelegramMessageLength: 3800 }, i18n });
 
 const payload = {
   job_id: 'job-123456',
@@ -59,13 +63,12 @@ test('splitText respects the limit and prefers sentence boundaries', () => {
 
 test('duration and subtitle time formatting', () => {
   assert.match(formatDuration(65, 'ar'), /1 د/);
-  assert.match(formatDuration(3665, 'en'), /1h 1m 5s/);
+  assert.match(formatDuration(3665, 'en'), /1 hr 1 min 5 sec/);
   assert.equal(formatSrtTime(3661001), '01:01:01,001');
   assert.equal(escapeHtml('<b>&"'), '&lt;b&gt;&amp;&quot;');
 });
 
 test('formatter produces valid txt, json, sql, srt and vtt documents', () => {
-  const formatter = createFormatterService({ config: { maxTelegramMessageLength: 3800 } });
   const txt = formatter.buildDocument('txt', payload);
   assert.match(txt.content, /^1\. /);
   assert.match(txt.filename, /\.txt$/i);
@@ -97,7 +100,6 @@ test('formatter produces valid txt, json, sql, srt and vtt documents', () => {
 });
 
 test('text output splits a long transcript into numbered parts', () => {
-  const formatter = createFormatterService({ config: { maxTelegramMessageLength: 3800 } });
   const long = {
     ...payload,
     text: `${'هذه جملة طويلة للاختبار. '.repeat(500)}`,
@@ -109,7 +111,6 @@ test('text output splits a long transcript into numbered parts', () => {
 });
 
 test('a 30-minute payload produces valid documents in every format', () => {
-  const formatter = createFormatterService({ config: { maxTelegramMessageLength: 3800 } });
   const sentence = 'هذه جملة تجريبية لاختبار تفريغ ملف مدته ثلاثون دقيقة. ';
   const text = sentence.repeat(400);
   const words = [];

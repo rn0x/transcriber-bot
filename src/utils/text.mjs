@@ -80,14 +80,12 @@ export function formatDuration(seconds, locale = 'ar') {
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const secs = total % 60;
-  if (locale === 'ar') {
-    if (hours > 0) return `${hours} س ${minutes} د ${secs} ث`;
-    if (minutes > 0) return `${minutes} د ${secs} ث`;
-    return `${secs} ث`;
-  }
-  if (hours > 0) return `${hours}h ${minutes}m ${secs}s`;
-  if (minutes > 0) return `${minutes}m ${secs}s`;
-  return `${secs}s`;
+  const intlLocale = locale === 'ar' ? 'ar' : 'en-US';
+  const unit = (name, value) =>
+    new Intl.NumberFormat(intlLocale, { style: 'unit', unit: name, unitDisplay: 'short' }).format(value);
+  if (hours > 0) return `${unit('hour', hours)} ${unit('minute', minutes)} ${unit('second', secs)}`;
+  if (minutes > 0) return `${unit('minute', minutes)} ${unit('second', secs)}`;
+  return unit('second', secs);
 }
 
 export function formatBytes(bytes, locale = 'en') {

@@ -25,6 +25,13 @@
     "ar": "العربية",
     "en": "English"
   },
+  "commands": {
+    "start": "بدء البوت",
+    "help": "المساعدة والحدود",
+    "settings": "الإعدادات",
+    "account": "الاستخدام والحصة",
+    "cancel": "إلغاء الوظيفة الحالية"
+  },
   "formats": {
     "text": "نص في المحادثة",
     "txt": "ملف TXT",
@@ -113,7 +120,8 @@
     "moreFormats": "اختر صيغة أخرى:",
     "truncatedNote": "تنبيه: بعض المقاطع وصلت إلى حد الطول، وقد يكون النص ناقصًا قليلًا.",
     "formatButton": "📄 {{format}}",
-    "expires": "النتيجة متاحة لمدة {{hours}} ساعة."
+    "expires": "النتيجة متاحة لمدة {{hours}} ساعة.",
+    "partLabel": "جزء {{current}}/{{total}}"
   },
   "subscription": {
     "title": "🔒 <b>الاشتراك مطلوب</b>",
@@ -208,6 +216,7 @@
       "testOk": "✅ اختبار القناة ناجح: البوت يستطيع قراءة العضوية.",
       "testFail": "❌ فشل اختبار القناة: {{error}}",
       "notFound": "القناة غير موجودة.",
+      "addFailed": "تعذرت إضافة القناة: {{error}}",
       "prompt": "أضف قناة بالأمر:\n/addchannel @username\n/addchannel -1001234567890 https://t.me/+invite\n\nثم أضف البوت أدمنًا في القناة."
     },
     "settings": {

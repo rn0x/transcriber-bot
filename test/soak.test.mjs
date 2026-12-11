@@ -30,7 +30,7 @@ async function setup() {
   const settings = createSettingsService(db, config, logger);
   const quota = createQuotaService(db, config, settings);
   const audit = createAuditService(db, logger);
-  const formatter = createFormatterService({ config });
+  const formatter = createFormatterService({ config, i18n });
   users.ensureUser({ id: 1, first_name: 'Soak', language_code: 'ar' });
   users.setVip(1, true);
 
