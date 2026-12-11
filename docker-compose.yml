@@ -26,10 +26,11 @@ services:
       HEARTBEAT_FILE: /app/data/heartbeat.json
       ASR_MODEL_PATH: /app/models/cohere-transcribe-2.0-nano-Q8_0.gguf
       ASR_ACCURATE_MODEL_PATH: /app/models/cohere-transcribe-2.0-Q4_K_M.gguf
+      AUTO_DOWNLOAD_MODELS: ${AUTO_DOWNLOAD_MODELS:-all}
       LOG_FILE: /app/data/bot.log
     volumes:
       - bot-data:/app/data
-      - ./models:/app/models:ro
+      - ./models:/app/models
       - telegram-bot-api-data:/var/lib/telegram-bot-api:ro
 
 volumes:

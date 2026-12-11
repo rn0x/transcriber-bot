@@ -77,6 +77,7 @@ ADMIN_IDS=123456789
 | `DB_PATH` | `./data/bot.db` | قاعدة SQLite |
 | `ASR_MODEL_PATH` | `./models/cohere-transcribe-2.0-nano-Q8_0.gguf` | الموديل السريع |
 | `ASR_ACCURATE_MODEL_PATH` | `./models/cohere-transcribe-2.0-Q4_K_M.gguf` | وضع الدقة |
+| `AUTO_DOWNLOAD_MODELS` | `all` | تنزيل الموديلات الناقصة داخل Docker: all/fast/false |
 | `ASR_THREADS` | `4` | أنوية التفريغ |
 | `ASR_LANGUAGE` | `ar` | لغة التفريغ (14 لغة مدعومة) |
 | `QUEUE_CONCURRENCY` | `1` | وظائف متوازية |
@@ -90,6 +91,18 @@ ADMIN_IDS=123456789
 | `LOG_LEVEL` | `info` | مستوى السجل |
 
 ### الموديلات
+
+داخل Docker، يقوم الـ entrypoint تلقائيًا بتنزيل الموديلات الناقصة عند أول تشغيل:
+
+```dotenv
+# all = الموديلان، fast = السريع فقط، false = يدوي
+AUTO_DOWNLOAD_MODELS=all
+```
+
+التنزيل يتم من GitHub Release أولًا ثم Hugging Face كبديل، مع التحقق من SHA-256.
+أول تشغيل قد يستغرق عدة دقائق حسب سرعة السيرفر (≈1.8GB).
+
+للتنزيل اليدوي/المسبق:
 
 ```bash
 # السريع (مطلوب افتراضيًا، ~528MB)
@@ -234,7 +247,7 @@ sudo apt install -y git docker.io docker-compose-plugin ffmpeg
 git clone <repo-url> /opt/transcriber-bot
 cd /opt/transcriber-bot
 cp .env.example .env && nano .env
-npm run download:models           # أو انسخ models/ من جهاز آخر
+# الموديلات تُنزّل تلقائيًا عند أول تشغيل (AUTO_DOWNLOAD_MODELS=all)
 docker compose up -d --build
 docker compose logs -f bot
 ```
@@ -333,12 +346,16 @@ GitHub release assets:
 npm run download:models -- --source github
 ```
 
+The Docker entrypoint automatically downloads missing models on first start
+(`AUTO_DOWNLOAD_MODELS=all` by default; use `fast` for nano only or `false`
+for manual/offline provisioning).
+
 ### Docker (recommended for production)
 
 ```bash
 cp .env.example .env
 # edit BOT_TOKEN, ADMIN_IDS, TELEGRAM_API_ID, TELEGRAM_API_HASH
-npm run download:models
+# models are downloaded automatically on first start (AUTO_DOWNLOAD_MODELS=all)
 docker compose up -d --build
 docker compose logs -f bot
 ```

@@ -126,6 +126,11 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
 - **Local Bot API is required for >20 MB.** The downloader uses
   `TELEGRAM_API_ROOT/file/bot<token>/<file_path>`; without a local server
   Telegram caps downloads at 20 MB.
+- **Docker auto-provisions models.** `docker-entrypoint.sh` downloads missing
+  GGUF files from the GitHub release (Hugging Face fallback) before dropping
+  from root to UID 101 and starting Node. `AUTO_DOWNLOAD_MODELS=all|fast|false`
+  controls this; the healthcheck start period is 30 minutes to allow the first
+  download.
 
 ## Security rules (non-negotiable)
 
