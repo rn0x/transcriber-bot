@@ -1,0 +1,270 @@
+{
+  "common": {
+    "yes": "نعم",
+    "no": "لا",
+    "on": "مفعل",
+    "off": "معطل",
+    "back": "رجوع",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "refresh": "تحديث",
+    "unknown": "غير معروف",
+    "none": "لا يوجد",
+    "unlimited": "غير محدود",
+    "notAvailable": "غير متاح",
+    "done": "تم",
+    "failed": "فشل",
+    "queued": "في الانتظار",
+    "processing": "قيد المعالجة",
+    "seconds": "ثانية",
+    "minutes": "دقيقة",
+    "words": "كلمة",
+    "channel": "قناة"
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "English"
+  },
+  "formats": {
+    "text": "نص في المحادثة",
+    "txt": "ملف TXT",
+    "json": "ملف JSON",
+    "sql": "ملف SQL",
+    "srt": "ترجمة SRT",
+    "vtt": "ترجمة VTT"
+  },
+  "start": {
+    "greeting": "مرحبًا {{name}} 👋",
+    "description": "أرسل لي مقطعًا صوتيًا أو فيديو وسأحوّله إلى نص مكتوب بدقة، محليًا وبخصوصية تامة.",
+    "sendMedia": "أرسل Voice أو Audio أو Video أو ملفًا صوتيًا/مرئيًا الآن.",
+    "freeAttempts": "لديك {{count}} محاولة مجانية متبقية.",
+    "buttons": {
+      "settings": "⚙️ الإعدادات",
+      "help": "📖 المساعدة",
+      "account": "📊 حسابي",
+      "admin": "🛠 لوحة المدير",
+      "language": "🌐 اللغة",
+      "format": "📄 صيغة المخرجات"
+    }
+  },
+  "help": {
+    "title": "📖 المساعدة",
+    "body": "أرسل Voice أو Audio أو Video أو ملفًا يحتوي صوتًا، وسأفرغه إلى نص.\n\n<b>الصيغ المدعومة:</b> Voice، Audio، Video، Video Note، وملفات الصوت/الفيديو.\n<b>الحد الأقصى:</b> {{maxMb}} ميجابايت و{{maxMinutes}} دقيقة.\n<b>المخرجات:</b> نص داخل المحادثة، TXT، JSON، SQL، SRT، VTT.\n\n<b>ملاحظات:</b>\n• الدردشة الخاصة فقط.\n• يمكنك إلغاء أي وظيفة من زر الإلغاء.\n• النتيجة تُحفظ 24 ساعة لإعادة إرسال الصيغ دون معالجة جديدة.\n• بدون Local Bot API يكون حد التنزيل 20 ميجابايت.\n\n<b>الأوامر:</b>\n/start — البداية\n/settings — الإعدادات\n/account — الاستخدام والحصة\n/cancel — إلغاء الوظيفة الحالية\n/help — هذه المساعدة"
+  },
+  "settings": {
+    "title": "⚙️ الإعدادات",
+    "language": "اللغة",
+    "outputFormat": "صيغة المخرجات الافتراضية",
+    "account": "الحساب",
+    "freeAttempts": "المحاولات المجانية المتبقية",
+    "dailyUsed": "المستخدم اليوم",
+    "dailyLimit": "الحد اليومي",
+    "subscription": "الاشتراك",
+    "subscribed": "مشترك",
+    "notSubscribed": "غير مشترك",
+    "vip": "عضوية VIP",
+    "chooseLanguage": "اختر لغة الواجهة:",
+    "chooseFormat": "اختر صيغة المخرجات الافتراضية:",
+    "saved": "تم حفظ الإعداد ✅",
+    "status": "📊 <b>حسابك</b>\n\nالمحاولات المجانية المتبقية: <b>{{free}}</b>\nالاستخدام اليوم: <b>{{used}}</b> من <b>{{limit}}</b>\nالمتبقي اليوم: <b>{{remaining}}</b>\nحالة الاشتراك: <b>{{subscription}}</b>"
+  },
+  "media": {
+    "unsupported": "هذا النوع غير مدعوم. أرسل Voice أو Audio أو Video أو ملفًا صوتيًا/مرئيًا.",
+    "privateOnly": "يعمل البوت في الدردشة الخاصة فقط. أرسل لي رسالة مباشرة.",
+    "tooLarge": "الملف كبير جدًا. الحد الأقصى هو {{maxMb}} ميجابايت.",
+    "durationTooLong": "مدة الملف أطول من الحد المسموح ({{maxMinutes}} دقيقة).",
+    "noAudio": "لم أجد مسارًا صوتيًا في هذا الملف.",
+    "invalid": "الملف تالف أو غير قابل للقراءة.",
+    "empty": "الملف فارغ.",
+    "documentNeedsMime": "أرسل الملف كصوت أو فيديو، أو تأكد أن نوعه صوت/فيديو.",
+    "received": "تم استلام الملف، جارٍ التحقق…",
+    "forwarded": "تم استلام الرسالة المحوّلة."
+  },
+  "queue": {
+    "queued": "⏳ <b>طلبك في قائمة الانتظار</b>\n\nرقم الدور: <b>{{position}}</b>\nالتقدير: <b>{{estimate}}</b>\n\nيمكنك الإلغاء في أي وقت.",
+    "processing": "⚙️ <b>جارٍ المعالجة</b>",
+    "downloading": "⬇️ تنزيل الملف…",
+    "converting": "🎚 تحويل الصوت…",
+    "transcribing": "📝 التفريغ الصوتي…",
+    "sending": "📤 إرسال النتيجة…",
+    "alreadyActive": "لديك وظيفة نشطة بالفعل. انتظر انتهاءها أو ألغها أولًا.",
+    "full": "الطابور ممتلئ حاليًا ({{max}}). حاول بعد قليل.",
+    "duplicate": "هذا الملف قيد المعالجة بالفعل.",
+    "cacheHit": "وجدت نتيجة سابقة لهذا الملف، أرسلها الآن دون خصم محاولة.",
+    "cancelled": "تم إلغاء الوظيفة. لم تُخصم أي محاولة.",
+    "cancelButton": "إلغاء الوظيفة",
+    "position": "الوظائف قبلك: {{count}}"
+  },
+  "progress": {
+    "title": "⚙️ <b>جارٍ المعالجة</b> — {{percent}}%",
+    "stageDownload": "تنزيل الملف",
+    "stageConvert": "تحويل الصوت",
+    "stageTranscribe": "التفريغ الصوتي",
+    "stageSend": "إرسال النتيجة",
+    "segment": "المقطع {{current}} من {{total}}",
+    "eta": "الوقت المتبقي تقريبًا: {{eta}}",
+    "cancelHint": "يمكنك الإلغاء من الزر أدناه."
+  },
+  "result": {
+    "done": "✅ <b>اكتمل التفريغ</b>",
+    "summary": "المدة: {{duration}} • الكلمات: {{words}} • السرعة: {{speed}}× • الموديل: {{model}}",
+    "textHeader": "📝 <b>النص المستخرج</b>",
+    "fileReady": "📄 الملف جاهز.",
+    "moreFormats": "اختر صيغة أخرى:",
+    "truncatedNote": "تنبيه: بعض المقاطع وصلت إلى حد الطول، وقد يكون النص ناقصًا قليلًا.",
+    "formatButton": "📄 {{format}}",
+    "expires": "النتيجة متاحة لمدة {{hours}} ساعة."
+  },
+  "subscription": {
+    "title": "🔒 <b>الاشتراك مطلوب</b>",
+    "bodyRequired": "استهلكت محاولاتك المجانية. للاستمرار، انضم إلى القنوات التالية ثم اضغط «تحققت»:",
+    "bodyOptional": "للاستمرار، انضم إلى إحدى القنوات التالية ثم اضغط «تحققت»:",
+    "join": "➕ انضم: {{channel}}",
+    "check": "✅ تحققت",
+    "stillMissing": "لم أتمكن من تأكيد اشتراكك في: {{channels}}. انضم ثم اضغط «تحققت» مرة أخرى.",
+    "passed": "تم التحقق من الاشتراك ✅ أرسل الملف مرة أخرى.",
+    "unavailable": "التحقق من الاشتراك غير متاح مؤقتًا. لم يتم خصم أي محاولة. حاول لاحقًا.",
+    "failOpen": "التحقق من الاشتراك غير متاح مؤقتًا، وسأكمل المعالجة هذه المرة.",
+    "noChannels": "لا توجد قنوات اشتراك مطلوبة.",
+    "channelStatus": "حالة القنوات:",
+    "joined": "منضم",
+    "missing": "غير منضم",
+    "error": "خطأ في التحقق",
+    "checkAgain": "🔄 أعد التحقق"
+  },
+  "quota": {
+    "exhausted": "⛔ <b>انتهت حصتك اليومية</b>\n\nالمستخدم: <b>{{used}}</b>\nالحد: <b>{{limit}}</b>\nالمتبقي: <b>{{remaining}}</b>\n\nيعود الحد عند منتصف الليل بتوقيت {{timezone}}.",
+    "insufficient": "⛔ الملف أطول من حصتك المتبقية.\n\nمدة الملف: <b>{{duration}}</b>\nالمتبقي اليوم: <b>{{remaining}}</b>\n\nجرّب ملفًا أقصر أو انتظر تجديد الحصة.",
+    "vipUnlimited": "عضوية VIP: تفريغ غير محدود.",
+    "resetNote": "تُعاد الحصة عند منتصف الليل بتوقيت {{timezone}}."
+  },
+  "errors": {
+    "generic": "حدث خطأ غير متوقع. معرّف الخطأ: <code>{{errorId}}</code>\nحاول لاحقًا، وإذا تكرر أبلغ المدير.",
+    "internal": "حدث خطأ داخلي. معرّف الخطأ: <code>{{errorId}}</code>",
+    "unauthorized": "هذا الأمر للمديرين فقط.",
+    "adminOnly": "هذه العملية للمديرين فقط.",
+    "banned": "تم حظر حسابك من استخدام البوت.",
+    "muted": "أنت مكتوم مؤقتًا حتى {{until}}. حاول لاحقًا.",
+    "maintenance": "🛠 البوت في وضع الصيانة حاليًا. حاول لاحقًا.",
+    "rateLimited": "أرسل الرسائل بهدوء. انتظر قليلًا ثم أعد المحاولة.",
+    "rateWarning": "⚠️ تجاوزت حد المعدل. هذه تحذيرات {{count}} من 5؛ بعدها قد يتم كتمك أو حظرك.",
+    "rateMuted": "تم كتمك 10 دقائق بسبب تجاوز حد المعدل.",
+    "rateBanned": "تم حظرك تلقائيًا بسبب تكرار تجاوز الحد.",
+    "unsupportedMedia": "نوع الملف غير مدعوم.",
+    "fileTooLarge": "الملف يتجاوز الحد الأقصى المسموح.",
+    "durationTooLong": "مدة الملف تتجاوز الحد المسموح.",
+    "noAudio": "لا يوجد صوت في الملف.",
+    "invalidMedia": "الملف غير صالح أو تالف.",
+    "downloadFailed": "تعذر تنزيل الملف من تيليجرام. حاول مرة أخرى.",
+    "processingFailed": "تعذرت معالجة الملف. حاول مرة أخرى أو أرسل ملفًا آخر.",
+    "transcriptionFailed": "تعذر التفريغ الصوتي. حاول مرة أخرى.",
+    "processingTimeout": "استغرقت المعالجة وقتًا أطول من المسموح. حاول بملف أقصر.",
+    "cancelled": "تم إلغاء العملية.",
+    "modelMissing": "موديل التفريغ غير موجود على الخادم. أبلغ المدير.",
+    "queueFull": "قائمة الانتظار ممتلئة. حاول لاحقًا.",
+    "callbackInvalid": "زر غير صالح.",
+    "jobNotFound": "الوظيفة غير موجودة أو انتهت صلاحيتها.",
+    "notOwner": "هذه الوظيفة ليست لك.",
+    "staleJob": "انتهت صلاحية هذه الوظيفة.",
+    "notSubscribed": "الاشتراك مطلوب لإكمال هذه العملية.",
+    "unknownCommand": "لم أفهم الطلب. أرسل /help للمساعدة."
+  },
+  "admin": {
+    "panel": "🛠 <b>لوحة المدير</b>\nاختر قسمًا:",
+    "denied": "هذه اللوحة للمديرين فقط.",
+    "stats": {
+      "title": "📊 <b>إحصاءات البوت</b>",
+      "body": "المستخدمون: <b>{{users}}</b> (محظورون: {{banned}})\nوظائف اليوم: <b>{{jobs}}</b>\nدقائق اليوم: <b>{{minutes}}</b>\nالطابور: <b>{{queue}}</b>\nقيد المعالجة: <b>{{active}}</b>\nأخطاء اليوم: <b>{{errors}}</b>\nمتوسط السرعة: <b>{{speed}}</b>\nالذاكرة (RSS): <b>{{rss}}</b> ميجابايت"
+    },
+    "users": {
+      "title": "👤 المستخدمون",
+      "prompt": "أرسل معرّف المستخدم أو @username بعد /user، أو ابحث بالأمر:\n/user 123456789\n/ban 123456789\n/unban 123456789\n/grant 123456789 5\n/setquota 123456789 180\n/resetusage 123456789",
+      "notFound": "لم أجد المستخدم.",
+      "profile": "👤 <b>ملف المستخدم</b>\n\nالمعرّف: <code>{{id}}</code>\nالاسم: {{name}}\nاسم المستخدم: {{username}}\nاللغة: {{language}}\nمدير: {{admin}}\nمحظور: {{banned}}\nVIP: {{vip}}\nالمحاولات المجانية: {{freeUsed}} مستخدمة، {{freeLeft}} متبقية\nالحصة اليوم: {{used}} / {{limit}}\nصيغة المخرجات: {{format}}\nآخر ظهور: {{lastSeen}}",
+      "banned": "تم حظر المستخدم.",
+      "unbanned": "تم فك الحظر.",
+      "granted": "تم منح {{count}} محاولة إضافية.",
+      "reset": "تمت إعادة تصفير استخدام المستخدم.",
+      "quotaSet": "تم ضبط الحصة اليومية على {{minutes}} دقيقة.",
+      "vipOn": "تم تفعيل VIP.",
+      "vipOff": "تم إلغاء VIP.",
+      "adminAdded": "تمت إضافة المدير.",
+      "adminRemoved": "تمت إزالة المدير.",
+      "envAdmin": "هذا المدير معرف في ADMIN_IDS ولا يمكن إزالته من البوت.",
+      "muted": "تم كتم المستخدم لمدة {{minutes}} دقيقة.",
+      "unmuted": "تم فك كتم المستخدم.",
+      "list": "👥 <b>أحدث المستخدمين</b>\n{{list}}",
+      "actions": "إجراءات:"
+    },
+    "channels": {
+      "title": "📢 قنوات الاشتراك",
+      "empty": "لا توجد قنوات. أضف واحدة بالأمر:\n/addchannel @username\n/addchannel -1001234567890 https://t.me/+invite",
+      "list": "📢 <b>القنوات</b>\n{{list}}",
+      "line": "{{index}}. {{title}} — <code>{{chatId}}</code> — {{status}} — إلزامية: {{required}}",
+      "added": "تمت إضافة القناة ✅",
+      "removed": "تم حذف القناة.",
+      "toggled": "تم تحديث حالة القناة.",
+      "required": "تم تحديث إلزامية القناة.",
+      "testOk": "✅ اختبار القناة ناجح: البوت يستطيع قراءة العضوية.",
+      "testFail": "❌ فشل اختبار القناة: {{error}}",
+      "notFound": "القناة غير موجودة.",
+      "prompt": "أضف قناة بالأمر:\n/addchannel @username\n/addchannel -1001234567890 https://t.me/+invite\n\nثم أضف البوت أدمنًا في القناة."
+    },
+    "settings": {
+      "title": "⚙️ إعدادات البوت",
+      "body": "free_attempts: <b>{{freeAttempts}}</b>\ndaily_minutes: <b>{{dailyMinutes}}</b>\nmax_file_mb: <b>{{maxFileMb}}</b>\nmax_duration_min: <b>{{maxDurationMin}}</b>\nmaintenance: <b>{{maintenance}}</b>\nfail_open: <b>{{failOpen}}</b>\naccurate_mode: <b>{{accurateMode}}</b>\n\nللتعديل:\n/set free_attempts 5\n/set daily_minutes 120\n/set max_file_mb 2000\n/set max_duration_min 180\n/set maintenance on\n/set fail_open off\n/set accurate_mode on",
+      "updated": "تم تحديث الإعداد <b>{{key}}</b> إلى <b>{{value}}</b>.",
+      "unknown": "إعداد غير معروف.",
+      "invalid": "قيمة غير صالحة للإعداد {{key}}.",
+      "toggleMaintenance": "الصيانة: {{state}}",
+      "toggleFailOpen": "السماح عند تعذر الفحص: {{state}}",
+      "toggleAccurate": "وضع الدقة: {{state}}"
+    },
+    "broadcast": {
+      "title": "📣 البث",
+      "prompt": "أرسل الآن الرسالة التي تريد بثها (نص/صورة/فيديو/صوت/ملف + وصف). سيتم نسخها لكل المستخدمين غير المحظورين.\nأرسل /cancel لإلغاء البث.",
+      "started": "بدأ البث #{{id}} إلى {{total}} مستخدمًا.",
+      "already": "يوجد بث قيد التشغيل بالفعل (#{{id}}).",
+      "finished": "✅ اكتمل البث #{{id}}\nنجح: {{sent}}\nفشل: {{failed}}\nالإجمالي: {{total}}",
+      "failed": "❌ فشل البث #{{id}}: {{error}}",
+      "empty": "لا يوجد مستخدمون للبث.",
+      "cancelled": "تم إلغاء البث."
+    },
+    "logs": {
+      "title": "📜 آخر الأحداث",
+      "empty": "لا توجد أحداث.",
+      "line": "{{time}} — {{action}} — {{actor}} — {{target}}"
+    },
+    "buttons": {
+      "stats": "📊 إحصاءات",
+      "users": "👤 مستخدمون",
+      "channels": "📢 قنوات",
+      "settings": "⚙️ إعدادات",
+      "broadcast": "📣 بث",
+      "logs": "📜 سجل",
+      "back": "⬅️ رجوع",
+      "banned": "🚫 حظر",
+      "unbanned": "✅ فك الحظر",
+      "reset": "♻️ تصفير",
+      "grant": "🎁 منح محاولة",
+      "toggle": "🔁 تفعيل/تعطيل",
+      "test": "🧪 اختبار",
+      "remove": "🗑 حذف"
+    }
+  },
+  "adminAlerts": {
+    "channelCheckFailed": "⚠️ فشل التحقق من قناة الاشتراك «{{channel}}».\nالسبب: {{error}}\nتأكد أن البوت أدمن في القناة وأن المعرّف صحيح.",
+    "jobFailed": "⚠️ فشلت وظيفة {{jobId}} للمستخدم {{userId}}.\nالسبب: {{error}}",
+    "modelMissing": "⚠️ موديل التفريغ غير موجود: {{path}}\nشغّل: npm run download:models",
+    "startup": "✅ بدأ البوت. الموديل: {{model}}",
+    "shutdown": "🛑 إيقاف البوت…",
+    "workerOom": "⚠️ نفاد ذاكرة عامل التفريغ. سيُعاد تشغيل العامل تلقائيًا."
+  },
+  "broadcast": {
+    "report": "📣 تقرير البث #{{id}}\nنجح: {{sent}}\nفشل: {{failed}}\nالإجمالي: {{total}}"
+  },
+  "format": {
+    "sent": "تم إرسال الملف.",
+    "unavailable": "هذه الصيغة غير متاحة لهذه الوظيفة."
+  }
+}

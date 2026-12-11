@@ -1,0 +1,131 @@
+import { InlineKeyboard, Keyboard } from 'grammy';
+
+export function mainReplyKeyboard(i18n, language, isAdmin = false) {
+  const keyboard = new Keyboard()
+    .text(i18n.t(language, 'start.buttons.settings'))
+    .text(i18n.t(language, 'start.buttons.account'))
+    .row()
+    .text(i18n.t(language, 'start.buttons.help'))
+    .row()
+    .text(`🌐 ${i18n.t('ar', 'languages.ar')}`)
+    .text(`🌐 ${i18n.t('en', 'languages.en')}`)
+    .resized()
+    .persistent();
+  if (isAdmin) keyboard.row().text(i18n.t(language, 'start.buttons.admin'));
+  return keyboard;
+}
+
+export function languageKeyboard(i18n, language) {
+  const keyboard = new InlineKeyboard();
+  for (const code of i18n.supported) {
+    keyboard.text(i18n.t(language, `languages.${code}`), `lang:${code}`).row();
+  }
+  return keyboard;
+}
+
+export function settingsFormatKeyboard(i18n, language, current) {
+  const keyboard = new InlineKeyboard();
+  const formats = ['text', 'txt', 'json', 'sql', 'srt', 'vtt'];
+  formats.forEach((format, index) => {
+    const label = i18n.t(language, `formats.${format}`);
+    keyboard.text(`${format === current ? '✅ ' : ''}${label}`, `settings:format:${format}`);
+    if (index % 2 === 1) keyboard.row();
+  });
+  return keyboard;
+}
+
+export function settingsKeyboard(i18n, language) {
+  return new InlineKeyboard()
+    .text(i18n.t(language, 'start.buttons.language'), 'settings:language')
+    .row()
+    .text(i18n.t(language, 'start.buttons.format'), 'settings:format');
+}
+
+export function cancelKeyboard(i18n, language, jobId) {
+  return new InlineKeyboard().text(i18n.t(language, 'queue.cancelButton'), `cancel:${jobId}`);
+}
+
+export function subscriptionKeyboard(i18n, language, check) {
+  const keyboard = new InlineKeyboard();
+  for (const channel of check.channels ?? []) {
+    if (channel.link) {
+      keyboard.url(i18n.t(language, 'subscription.join', { channel: channel.title || channel.chatId }), channel.link);
+      keyboard.row();
+    }
+  }
+  keyboard.text(i18n.t(language, 'subscription.check'), 'sub:check');
+  return keyboard;
+}
+
+export function resultFormatKeyboard(i18n, language, jobId, currentFormat) {
+  const keyboard = new InlineKeyboard();
+  const formats = ['text', 'txt', 'json', 'sql', 'srt', 'vtt'].filter((format) => format !== currentFormat);
+  formats.forEach((format, index) => {
+    keyboard.text(i18n.t(language, `formats.${format}`), `fmt:${jobId}:${format}`);
+    if (index % 2 === 1) keyboard.row();
+  });
+  return keyboard;
+}
+
+export function adminPanelKeyboard(i18n, language) {
+  return new InlineKeyboard()
+    .text(i18n.t(language, 'admin.buttons.stats'), 'admin:stats')
+    .text(i18n.t(language, 'admin.buttons.users'), 'admin:users')
+    .row()
+    .text(i18n.t(language, 'admin.buttons.channels'), 'admin:channels')
+    .text(i18n.t(language, 'admin.buttons.settings'), 'admin:settings')
+    .row()
+    .text(i18n.t(language, 'admin.buttons.broadcast'), 'admin:broadcast')
+    .text(i18n.t(language, 'admin.buttons.logs'), 'admin:logs');
+}
+
+export function adminUserKeyboard(i18n, language, user) {
+  const keyboard = new InlineKeyboard();
+  keyboard.text(
+    i18n.t(language, user.is_banned ? 'admin.buttons.unbanned' : 'admin.buttons.banned'),
+    `admin:${user.is_banned ? 'unban' : 'ban'}:${user.id}`,
+  );
+  keyboard.text(i18n.t(language, 'admin.buttons.reset'), `admin:reset:${user.id}`);
+  keyboard.row();
+  keyboard.text(i18n.t(language, 'admin.buttons.grant'), `admin:grant:${user.id}`);
+  keyboard.text(i18n.t(language, 'admin.buttons.back'), 'admin:users');
+  return keyboard;
+}
+
+export function adminChannelsKeyboard(i18n, language, channels) {
+  const keyboard = new InlineKeyboard();
+  for (const channel of channels) {
+    keyboard
+      .text(`${channel.enabled ? '🟢' : '🔴'} ${channel.title || channel.chat_id}`, `admin:test:${channel.id}`)
+      .text('🔁', `admin:toggle:${channel.id}`)
+      .text('🗑', `admin:remove:${channel.id}`)
+      .row();
+  }
+  keyboard.text(i18n.t(language, 'admin.buttons.back'), 'admin:panel');
+  return keyboard;
+}
+
+export function adminSettingsKeyboard(i18n, language, settings) {
+  const state = (value) => (value ? i18n.t(language, 'common.on') : i18n.t(language, 'common.off'));
+  return new InlineKeyboard()
+    .text(
+      i18n.t(language, 'admin.settings.toggleMaintenance', { state: state(settings.maintenance) }),
+      `admin:set:maintenance:${settings.maintenance ? 'off' : 'on'}`,
+    )
+    .row()
+    .text(
+      i18n.t(language, 'admin.settings.toggleFailOpen', { state: state(settings.fail_open) }),
+      `admin:set:fail_open:${settings.fail_open ? 'off' : 'on'}`,
+    )
+    .row()
+    .text(
+      i18n.t(language, 'admin.settings.toggleAccurate', { state: state(settings.accurate_mode) }),
+      `admin:set:accurate_mode:${settings.accurate_mode ? 'off' : 'on'}`,
+    )
+    .row()
+    .text(i18n.t(language, 'admin.buttons.back'), 'admin:panel');
+}
+
+export function backKeyboard(i18n, language, target = 'admin:panel') {
+  return new InlineKeyboard().text(i18n.t(language, 'admin.buttons.back'), target);
+}

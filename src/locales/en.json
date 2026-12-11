@@ -1,0 +1,270 @@
+{
+  "common": {
+    "yes": "Yes",
+    "no": "No",
+    "on": "on",
+    "off": "off",
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "refresh": "Refresh",
+    "unknown": "Unknown",
+    "none": "None",
+    "unlimited": "Unlimited",
+    "notAvailable": "N/A",
+    "done": "Done",
+    "failed": "Failed",
+    "queued": "Queued",
+    "processing": "Processing",
+    "seconds": "seconds",
+    "minutes": "minutes",
+    "words": "words",
+    "channel": "channel"
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "English"
+  },
+  "formats": {
+    "text": "Text in chat",
+    "txt": "TXT file",
+    "json": "JSON file",
+    "sql": "SQL file",
+    "srt": "SRT subtitles",
+    "vtt": "VTT subtitles"
+  },
+  "start": {
+    "greeting": "Welcome {{name}} 👋",
+    "description": "Send me a voice note, audio, or video and I will transcribe it locally and privately.",
+    "sendMedia": "Send a voice message, audio, video, or an audio/video file now.",
+    "freeAttempts": "You have {{count}} free attempts left.",
+    "buttons": {
+      "settings": "⚙️ Settings",
+      "help": "📖 Help",
+      "account": "📊 My account",
+      "admin": "🛠 Admin panel",
+      "language": "🌐 Language",
+      "format": "📄 Output format"
+    }
+  },
+  "help": {
+    "title": "📖 Help",
+    "body": "Send a voice note, audio, video, or any file containing audio, and I will transcribe it.\n\n<b>Supported:</b> voice, audio, video, video note, audio/video documents.\n<b>Limits:</b> {{maxMb}} MB and {{maxMinutes}} minutes.\n<b>Outputs:</b> text in chat, TXT, JSON, SQL, SRT, VTT.\n\n<b>Notes:</b>\n• Private chats only.\n• You can cancel any job with the cancel button.\n• Results are kept for 24 hours so you can request another format without reprocessing.\n• Without a local Bot API server the download limit is 20 MB.\n\n<b>Commands:</b>\n/start — start\n/settings — settings\n/account — usage and quota\n/cancel — cancel the current job\n/help — this message"
+  },
+  "settings": {
+    "title": "⚙️ Settings",
+    "language": "Language",
+    "outputFormat": "Default output format",
+    "account": "Account",
+    "freeAttempts": "Free attempts left",
+    "dailyUsed": "Used today",
+    "dailyLimit": "Daily limit",
+    "subscription": "Subscription",
+    "subscribed": "Subscribed",
+    "notSubscribed": "Not subscribed",
+    "vip": "VIP membership",
+    "chooseLanguage": "Choose the interface language:",
+    "chooseFormat": "Choose the default output format:",
+    "saved": "Settings saved ✅",
+    "status": "📊 <b>Your account</b>\n\nFree attempts left: <b>{{free}}</b>\nUsed today: <b>{{used}}</b> of <b>{{limit}}</b>\nRemaining today: <b>{{remaining}}</b>\nSubscription: <b>{{subscription}}</b>"
+  },
+  "media": {
+    "unsupported": "Unsupported type. Send a voice note, audio, video, or an audio/video file.",
+    "privateOnly": "The bot works in private chats only. Send me a direct message.",
+    "tooLarge": "The file is too large. The maximum is {{maxMb}} MB.",
+    "durationTooLong": "The file is longer than the allowed limit ({{maxMinutes}} minutes).",
+    "noAudio": "I could not find an audio stream in this file.",
+    "invalid": "The file is corrupt or unreadable.",
+    "empty": "The file is empty.",
+    "documentNeedsMime": "Send the file as audio or video, or make sure its type is audio/video.",
+    "received": "File received, validating…",
+    "forwarded": "Forwarded message received."
+  },
+  "queue": {
+    "queued": "⏳ <b>Your request is queued</b>\n\nPosition: <b>{{position}}</b>\nEstimate: <b>{{estimate}}</b>\n\nYou can cancel at any time.",
+    "processing": "⚙️ <b>Processing</b>",
+    "downloading": "⬇️ Downloading…",
+    "converting": "🎚 Converting audio…",
+    "transcribing": "📝 Transcribing…",
+    "sending": "📤 Sending the result…",
+    "alreadyActive": "You already have an active job. Wait for it to finish or cancel it first.",
+    "full": "The queue is full right now ({{max}}). Try again shortly.",
+    "duplicate": "This file is already being processed.",
+    "cacheHit": "I found a previous result for this file and will send it without using an attempt.",
+    "cancelled": "Job cancelled. No attempt was used.",
+    "cancelButton": "Cancel job",
+    "position": "Jobs ahead: {{count}}"
+  },
+  "progress": {
+    "title": "⚙️ <b>Processing</b> — {{percent}}%",
+    "stageDownload": "Downloading",
+    "stageConvert": "Converting audio",
+    "stageTranscribe": "Transcribing",
+    "stageSend": "Sending result",
+    "segment": "Segment {{current}} of {{total}}",
+    "eta": "Estimated time left: {{eta}}",
+    "cancelHint": "You can cancel with the button below."
+  },
+  "result": {
+    "done": "✅ <b>Transcription complete</b>",
+    "summary": "Duration: {{duration}} • Words: {{words}} • Speed: {{speed}}× • Model: {{model}}",
+    "textHeader": "📝 <b>Transcript</b>",
+    "fileReady": "📄 Your file is ready.",
+    "moreFormats": "Choose another format:",
+    "truncatedNote": "Note: some segments reached the length cap; a small part of the text may be missing.",
+    "formatButton": "📄 {{format}}",
+    "expires": "The result stays available for {{hours}} hours."
+  },
+  "subscription": {
+    "title": "🔒 <b>Subscription required</b>",
+    "bodyRequired": "You have used your free attempts. To continue, join the following channels and press “I checked”:",
+    "bodyOptional": "To continue, join one of the following channels and press “I checked”:",
+    "join": "➕ Join: {{channel}}",
+    "check": "✅ I checked",
+    "stillMissing": "I could not confirm your membership in: {{channels}}. Join and press “I checked” again.",
+    "passed": "Subscription verified ✅ Send the file again.",
+    "unavailable": "Subscription checks are temporarily unavailable. No attempt was used. Try again later.",
+    "failOpen": "Subscription checks are temporarily unavailable; I will continue this time.",
+    "noChannels": "No subscription channels are required.",
+    "channelStatus": "Channel status:",
+    "joined": "joined",
+    "missing": "not joined",
+    "error": "check error",
+    "checkAgain": "🔄 Check again"
+  },
+  "quota": {
+    "exhausted": "⛔ <b>Daily quota exhausted</b>\n\nUsed: <b>{{used}}</b>\nLimit: <b>{{limit}}</b>\nRemaining: <b>{{remaining}}</b>\n\nThe quota resets at midnight {{timezone}}.",
+    "insufficient": "⛔ This file is longer than your remaining quota.\n\nFile duration: <b>{{duration}}</b>\nRemaining today: <b>{{remaining}}</b>\n\nTry a shorter file or wait for the quota reset.",
+    "vipUnlimited": "VIP: unlimited transcription.",
+    "resetNote": "The quota resets at midnight {{timezone}}."
+  },
+  "errors": {
+    "generic": "Something went wrong. Error id: <code>{{errorId}}</code>\nTry again later, and tell an admin if it repeats.",
+    "internal": "An internal error occurred. Error id: <code>{{errorId}}</code>",
+    "unauthorized": "This command is for admins only.",
+    "adminOnly": "This action is for admins only.",
+    "banned": "Your account is banned from using the bot.",
+    "muted": "You are temporarily muted until {{until}}. Try again later.",
+    "maintenance": "🛠 The bot is under maintenance. Try again later.",
+    "rateLimited": "Please slow down. Wait a moment and try again.",
+    "rateWarning": "⚠️ Rate limit exceeded. This is warning {{count}} of 5; continued abuse may lead to a mute or ban.",
+    "rateMuted": "You have been muted for 10 minutes for exceeding the rate limit.",
+    "rateBanned": "You have been automatically banned for repeated rate-limit violations.",
+    "unsupportedMedia": "Unsupported file type.",
+    "fileTooLarge": "The file exceeds the maximum allowed size.",
+    "durationTooLong": "The file exceeds the maximum allowed duration.",
+    "noAudio": "The file has no audio.",
+    "invalidMedia": "The file is invalid or corrupt.",
+    "downloadFailed": "Could not download the file from Telegram. Try again.",
+    "processingFailed": "Could not process the file. Try again or send another file.",
+    "transcriptionFailed": "Transcription failed. Try again.",
+    "processingTimeout": "Processing took too long. Try a shorter file.",
+    "cancelled": "The operation was cancelled.",
+    "modelMissing": "The transcription model is missing on the server. Tell an admin.",
+    "queueFull": "The queue is full. Try later.",
+    "callbackInvalid": "Invalid button.",
+    "jobNotFound": "The job does not exist or has expired.",
+    "notOwner": "This job does not belong to you.",
+    "staleJob": "This job has expired.",
+    "notSubscribed": "A subscription is required to complete this action.",
+    "unknownCommand": "I did not understand that. Send /help for help."
+  },
+  "admin": {
+    "panel": "🛠 <b>Admin panel</b>\nChoose a section:",
+    "denied": "This panel is for admins only.",
+    "stats": {
+      "title": "📊 <b>Bot statistics</b>",
+      "body": "Users: <b>{{users}}</b> (banned: {{banned}})\nJobs today: <b>{{jobs}}</b>\nMinutes today: <b>{{minutes}}</b>\nQueue: <b>{{queue}}</b>\nActive: <b>{{active}}</b>\nErrors today: <b>{{errors}}</b>\nAverage speed: <b>{{speed}}</b>\nMemory (RSS): <b>{{rss}}</b> MB"
+    },
+    "users": {
+      "title": "👤 Users",
+      "prompt": "Send a user id or @username after /user, or use:\n/user 123456789\n/ban 123456789\n/unban 123456789\n/grant 123456789 5\n/setquota 123456789 180\n/resetusage 123456789",
+      "notFound": "User not found.",
+      "profile": "👤 <b>User profile</b>\n\nID: <code>{{id}}</code>\nName: {{name}}\nUsername: {{username}}\nLanguage: {{language}}\nAdmin: {{admin}}\nBanned: {{banned}}\nVIP: {{vip}}\nFree attempts: {{freeUsed}} used, {{freeLeft}} left\nDaily quota: {{used}} / {{limit}}\nOutput format: {{format}}\nLast seen: {{lastSeen}}",
+      "banned": "User banned.",
+      "unbanned": "User unbanned.",
+      "granted": "Granted {{count}} extra attempts.",
+      "reset": "User usage reset.",
+      "quotaSet": "Daily quota set to {{minutes}} minutes.",
+      "vipOn": "VIP enabled.",
+      "vipOff": "VIP disabled.",
+      "adminAdded": "Admin added.",
+      "adminRemoved": "Admin removed.",
+      "envAdmin": "This admin is defined in ADMIN_IDS and cannot be removed from the bot.",
+      "muted": "User muted for {{minutes}} minutes.",
+      "unmuted": "User unmuted.",
+      "list": "👥 <b>Recent users</b>\n{{list}}",
+      "actions": "Actions:"
+    },
+    "channels": {
+      "title": "📢 Subscription channels",
+      "empty": "No channels. Add one with:\n/addchannel @username\n/addchannel -1001234567890 https://t.me/+invite",
+      "list": "📢 <b>Channels</b>\n{{list}}",
+      "line": "{{index}}. {{title}} — <code>{{chatId}}</code> — {{status}} — required: {{required}}",
+      "added": "Channel added ✅",
+      "removed": "Channel removed.",
+      "toggled": "Channel status updated.",
+      "required": "Channel required flag updated.",
+      "testOk": "✅ Channel test passed: the bot can read membership.",
+      "testFail": "❌ Channel test failed: {{error}}",
+      "notFound": "Channel not found.",
+      "prompt": "Add a channel with:\n/addchannel @username\n/addchannel -1001234567890 https://t.me/+invite\n\nThen add the bot as an administrator in the channel."
+    },
+    "settings": {
+      "title": "⚙️ Bot settings",
+      "body": "free_attempts: <b>{{freeAttempts}}</b>\ndaily_minutes: <b>{{dailyMinutes}}</b>\nmax_file_mb: <b>{{maxFileMb}}</b>\nmax_duration_min: <b>{{maxDurationMin}}</b>\nmaintenance: <b>{{maintenance}}</b>\nfail_open: <b>{{failOpen}}</b>\naccurate_mode: <b>{{accurateMode}}</b>\n\nChange with:\n/set free_attempts 5\n/set daily_minutes 120\n/set max_file_mb 2000\n/set max_duration_min 180\n/set maintenance on\n/set fail_open off\n/set accurate_mode on",
+      "updated": "Setting <b>{{key}}</b> updated to <b>{{value}}</b>.",
+      "unknown": "Unknown setting.",
+      "invalid": "Invalid value for {{key}}.",
+      "toggleMaintenance": "maintenance: {{state}}",
+      "toggleFailOpen": "fail_open: {{state}}",
+      "toggleAccurate": "accurate_mode: {{state}}"
+    },
+    "broadcast": {
+      "title": "📣 Broadcast",
+      "prompt": "Send the message to broadcast now (text/photo/video/audio/document + caption). It will be copied to every non-banned user.\nSend /cancel to abort.",
+      "started": "Broadcast #{{id}} started for {{total}} users.",
+      "already": "A broadcast is already running (#{{id}}).",
+      "finished": "✅ Broadcast #{{id}} finished\nSent: {{sent}}\nFailed: {{failed}}\nTotal: {{total}}",
+      "failed": "❌ Broadcast #{{id}} failed: {{error}}",
+      "empty": "No users to broadcast to.",
+      "cancelled": "Broadcast cancelled."
+    },
+    "logs": {
+      "title": "📜 Recent events",
+      "empty": "No events.",
+      "line": "{{time}} — {{action}} — {{actor}} — {{target}}"
+    },
+    "buttons": {
+      "stats": "📊 Stats",
+      "users": "👤 Users",
+      "channels": "📢 Channels",
+      "settings": "⚙️ Settings",
+      "broadcast": "📣 Broadcast",
+      "logs": "📜 Logs",
+      "back": "⬅️ Back",
+      "banned": "🚫 Ban",
+      "unbanned": "✅ Unban",
+      "reset": "♻️ Reset",
+      "grant": "🎁 Grant attempt",
+      "toggle": "🔁 Toggle",
+      "test": "🧪 Test",
+      "remove": "🗑 Remove"
+    }
+  },
+  "adminAlerts": {
+    "channelCheckFailed": "⚠️ Subscription channel check failed for “{{channel}}”.\nReason: {{error}}\nMake sure the bot is an administrator in the channel and the id is correct.",
+    "jobFailed": "⚠️ Job {{jobId}} failed for user {{userId}}.\nReason: {{error}}",
+    "modelMissing": "⚠️ The transcription model is missing: {{path}}\nRun: npm run download:models",
+    "startup": "✅ Bot started. Model: {{model}}",
+    "shutdown": "🛑 Shutting down…",
+    "workerOom": "⚠️ ASR worker ran out of memory. The worker will restart automatically."
+  },
+  "broadcast": {
+    "report": "📣 Broadcast #{{id}} report\nSent: {{sent}}\nFailed: {{failed}}\nTotal: {{total}}"
+  },
+  "format": {
+    "sent": "File sent.",
+    "unavailable": "This format is not available for this job."
+  }
+}
