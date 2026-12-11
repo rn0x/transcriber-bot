@@ -112,7 +112,8 @@ docker compose up -d --build
 ```
 
 `docker-compose.yml` يضبط `TELEGRAM_API_ROOT=http://telegram-bot-api:8081`
-ويحفظ ملفات الخدمة في volume دائم.
+ويحفظ ملفات الخدمة في volume دائم، ويشارك نفس volume مع البوت للقراءة المباشرة
+للملفات الكبيرة (مع fallback إلى HTTP).
 
 ### القنوات والاشتراك
 
@@ -152,7 +153,7 @@ npm start
 
 ```bash
 npm run check     # node --check لكل الملفات
-npm test          # 51 اختبارًا: وحدات + تكامل + ASR حقيقي + soak
+npm test          # 54 اختبارًا: وحدات + تكامل + ASR حقيقي + soak
 npm run test:soak # 100 وظيفة متتالية ومراقبة RSS
 ```
 
@@ -296,8 +297,9 @@ docker compose up -d --build
 docker compose logs -f bot
 ```
 
-Compose runs the bot plus `aiogram/telegram-bot-api` with a persistent volume
-and sets `TELEGRAM_API_ROOT=http://telegram-bot-api:8081`.
+Compose runs the bot plus `aiogram/telegram-bot-api` with a persistent volume,
+shares that volume read-only with the bot for direct large-file reads (HTTP
+fallback), and sets `TELEGRAM_API_ROOT=http://telegram-bot-api:8081`.
 
 ### Channels
 
@@ -320,7 +322,7 @@ npm run test:soak
 
 The suite includes a mock Telegram API server, real transcribe.cpp inference on
 the JFK sample, a 30-minute segmentation test, a 100-user broadcast with 429,
-and a 100-job RSS soak test. Latest result: **51/51 passing**.
+and a 100-job RSS soak test. Latest result: **54/54 passing**.
 
 ### Output formats
 

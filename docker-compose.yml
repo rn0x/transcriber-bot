@@ -29,6 +29,7 @@ services:
     volumes:
       - bot-data:/app/data
       - ./models:/app/models:ro
+      - telegram-bot-api-data:/var/lib/telegram-bot-api:ro
 
 volumes:
   telegram-bot-api-data:

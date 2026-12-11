@@ -8,7 +8,6 @@ import { pipeline } from 'node:stream/promises';
 import { AppError } from '../utils/errors.mjs';
 import { ensureDir, removeFile, safeChild } from '../utils/paths.mjs';
 import { safeFileStem } from '../utils/text.mjs';
-
 const MAX_REDIRECTS = 5;
 
 function requestStream(url, { signal, inactivityTimeoutMs = 120_000 }) {
@@ -100,11 +99,61 @@ async function downloadUrl(url, destination, { maxBytes, signal, redirects = 0, 
   return { bytes: received, contentLength };
 }
 
+function fileUrl(root, token, filePath) {
+  const normalized = String(filePath);
+  // A local Bot API returns an absolute path. Preserve it so the server can
+  // resolve the file; the relative branch is the standard cloud API layout.
+  if (path.isAbsolute(normalized)) {
+    return `${root}/file/bot${token}${normalized.replace(/\\/g, '/')}`;
+  }
+  return `${root}/file/bot${token}/${normalized.replace(/^\/+/, '')}`;
+}
+
+async function copyLocalFile(sourcePath, destination, { maxBytes, signal }) {
+  const stat = await fsp.stat(sourcePath);
+  if (!stat.isFile()) throw new Error('Not a regular file');
+  if (stat.size === 0) throw new Error('Empty file');
+  if (stat.size > maxBytes) {
+    throw new AppError('FILE_TOO_LARGE', 'File exceeds the configured size limit', {
+      meta: { size: stat.size, maxBytes },
+      userKey: 'errors.fileTooLarge',
+    });
+  }
+  let received = 0;
+  const limiter = new Transform({
+    transform(chunk, _encoding, callback) {
+      received += chunk.length;
+      if (received > maxBytes) {
+        callback(
+          new AppError('FILE_TOO_LARGE', 'File exceeded the size limit while copying', {
+            meta: { received, maxBytes },
+            userKey: 'errors.fileTooLarge',
+          }),
+        );
+        return;
+      }
+      callback(null, chunk);
+    },
+  });
+  try {
+    await pipeline(
+      fs.createReadStream(sourcePath, { signal }),
+      limiter,
+      fs.createWriteStream(destination, { flags: 'wx' }),
+    );
+  } catch (error) {
+    if (error?.name === 'AbortError' || signal?.aborted) {
+      throw new AppError('DOWNLOAD_ABORTED', 'Download cancelled', { cause: error, userKey: 'errors.cancelled' });
+    }
+    throw error;
+  }
+  return { bytes: received, contentLength: stat.size };
+}
+
 export function createDownloadService({ config, api, logger }) {
-  function fileUrl(filePath) {
+  function fileUrlFor(filePath) {
     const root = config.telegramApiRoot || 'https://api.telegram.org';
-    const normalizedPath = String(filePath).replace(/^\/+/, '');
-    return `${root}/file/bot${config.botToken}/${normalizedPath}`;
+    return fileUrl(root, config.botToken, filePath);
   }
 
   /**
@@ -143,14 +192,24 @@ export function createDownloadService({ config, api, logger }) {
     await removeFile(part);
 
     const started = Date.now();
-    const absoluteUrl = fileUrl(file.file_path);
+    const absoluteUrl = fileUrlFor(file.file_path);
     logger.debug({ fileId, expectedSize: Number(file.file_size) || 0 }, 'downloading telegram file');
     try {
-      const result = await downloadUrl(absoluteUrl, part, {
-        maxBytes: limit,
-        signal,
-        expectedSize: Number(file.file_size) || 0,
-      });
+      let sourceIsLocal = false;
+      if (config.telegramApiRoot && path.isAbsolute(String(file.file_path))) {
+        sourceIsLocal = await fsp
+          .access(file.file_path, fs.constants.R_OK)
+          .then(() => true)
+          .catch(() => false);
+      }
+      const result = sourceIsLocal
+        ? await copyLocalFile(file.file_path, part, { maxBytes: limit, signal })
+        : await downloadUrl(absoluteUrl, part, {
+            maxBytes: limit,
+            signal,
+            expectedSize: Number(file.file_size) || 0,
+          });
+      void result;
       await fsp.rename(part, destination);
       const stat = await fsp.stat(destination);
       if (stat.size === 0) {
@@ -174,5 +233,5 @@ export function createDownloadService({ config, api, logger }) {
     }
   }
 
-  return { downloadFile, fileUrl };
+  return { downloadFile, fileUrl: fileUrlFor };
 }
