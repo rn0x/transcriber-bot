@@ -121,7 +121,8 @@
     "truncatedNote": "تنبيه: بعض المقاطع وصلت إلى حد الطول، وقد يكون النص ناقصًا قليلًا.",
     "formatButton": "📄 {{format}}",
     "expires": "النتيجة متاحة لمدة {{hours}} ساعة.",
-    "partLabel": "جزء {{current}}/{{total}}"
+    "partLabel": "جزء {{current}}/{{total}}",
+    "empty": "لم يتم التعرف على كلام في الملف. جرّب ملفًا أوضح."
   },
   "subscription": {
     "title": "🔒 <b>الاشتراك مطلوب</b>",

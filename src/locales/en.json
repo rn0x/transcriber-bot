@@ -121,7 +121,8 @@
     "truncatedNote": "Note: some segments reached the length cap; a small part of the text may be missing.",
     "formatButton": "📄 {{format}}",
     "expires": "The result stays available for {{hours}} hours.",
-    "partLabel": "Part {{current}}/{{total}}"
+    "partLabel": "Part {{current}}/{{total}}",
+    "empty": "No speech was detected in this file. Try a clearer recording."
   },
   "subscription": {
     "title": "🔒 <b>Subscription required</b>",

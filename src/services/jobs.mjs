@@ -349,6 +349,10 @@ export function createJobsService({
     }
 
     if (format === 'text') {
+      if (!payload.text?.trim()) {
+        await api.sendMessage(job.chat_id, i18n.t(language, 'result.empty'), { parse_mode: 'HTML' });
+        return;
+      }
       const chunks = formatter.buildTextChunks(payload, language);
       for (const chunk of chunks) {
         await api.sendMessage(job.chat_id, chunk, {
@@ -652,6 +656,10 @@ export function createJobsService({
     if (!found) return false;
     const payload = found.payload;
     if (format === 'text') {
+      if (!payload.text?.trim()) {
+        await api.sendMessage(chatId, i18n.t(language, 'result.empty'), { parse_mode: 'HTML' });
+        return true;
+      }
       const chunks = formatter.buildTextChunks(payload, language);
       for (const chunk of chunks) {
         await api.sendMessage(chatId, chunk, { parse_mode: 'HTML', disable_web_page_preview: true });

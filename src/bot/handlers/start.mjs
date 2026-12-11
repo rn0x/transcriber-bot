@@ -169,15 +169,23 @@ export function registerStartHandlers(bot, deps) {
     const user = users.getUser(ctx.from.id);
     const language = user.language;
     if (parsed.action === 'language') {
-      await ctx.editMessageText(i18n.t(language, 'settings.chooseLanguage'), {
-        reply_markup: languageKeyboard(i18n, language),
-      });
+      await ctx
+        .editMessageText(i18n.t(language, 'settings.chooseLanguage'), {
+          reply_markup: languageKeyboard(i18n, language),
+        })
+        .catch(() => ctx.reply(i18n.t(language, 'settings.chooseLanguage'), { reply_markup: languageKeyboard(i18n, language) }));
       return;
     }
     if (parsed.action === 'format') {
-      await ctx.editMessageText(i18n.t(language, 'settings.chooseFormat'), {
-        reply_markup: settingsFormatKeyboard(i18n, language, user.output_format),
-      });
+      await ctx
+        .editMessageText(i18n.t(language, 'settings.chooseFormat'), {
+          reply_markup: settingsFormatKeyboard(i18n, language, user.output_format),
+        })
+        .catch(() =>
+          ctx.reply(i18n.t(language, 'settings.chooseFormat'), {
+            reply_markup: settingsFormatKeyboard(i18n, language, user.output_format),
+          }),
+        );
       return;
     }
     if (parsed.action === 'setlang') {
