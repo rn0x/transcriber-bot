@@ -157,7 +157,9 @@ Actual final result: **50/50 pass, 0 fail**; `node --check` passes 50 files.
 ## 7. Acceptance criteria mapping
 
 1. `npm ci && npm start` after model download and `.env` — implemented; fatal
-   checks for token/model/ffmpeg.
+   checks for token/model/ffmpeg. A live startup smoke test against a mock
+   Telegram API opened the DB, seeded two channels, connected as `mock_bot`,
+   started long polling and wrote a running heartbeat.
 2. Voice → text + one attempt — integration test passes.
 3. Five attempts → subscription gate with both channels — integration test.
 4. Non-member blocked; member + “I checked” allowed — integration test.
