@@ -118,16 +118,17 @@ export function createJobsService({
   `);
   const queuedJobs = db.prepare("SELECT * FROM jobs WHERE status = 'queued' ORDER BY created_at ASC");
   const upsertResult = db.prepare(`
-    INSERT INTO results (file_unique_id, user_id, job_id, payload_json, created_at, expires_at)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO results (file_unique_id, user_id, job_id, payload_json, asr_language, created_at, expires_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(file_unique_id, user_id) DO UPDATE SET
       job_id = excluded.job_id,
       payload_json = excluded.payload_json,
+      asr_language = excluded.asr_language,
       created_at = excluded.created_at,
       expires_at = excluded.expires_at
   `);
   const resultByFile = db.prepare(`
-    SELECT * FROM results WHERE file_unique_id = ? AND user_id = ? AND expires_at > ?
+    SELECT * FROM results WHERE file_unique_id = ? AND user_id = ? AND asr_language = ? AND expires_at > ?
   `);
   const resultByJob = db.prepare(`
     SELECT * FROM results WHERE job_id = ? AND user_id = ? AND expires_at > ?
@@ -201,9 +202,9 @@ export function createJobsService({
     return { job, position: queue.size + queue.pending, start };
   }
 
-  function findCachedResult(fileUniqueId, userId) {
-    if (!fileUniqueId) return null;
-    const row = resultByFile.get(fileUniqueId, userId, nowIso());
+  function findCachedResult(fileUniqueId, userId, asrLanguage) {
+    if (!fileUniqueId || !asrLanguage) return null;
+    const row = resultByFile.get(fileUniqueId, userId, asrLanguage, nowIso());
     if (!row) return null;
     try {
       return { row, payload: JSON.parse(row.payload_json) };
@@ -523,6 +524,7 @@ export function createJobsService({
           user.id,
           job.id,
           JSON.stringify(payload),
+          asrLanguage,
           nowIso(),
           expiresAt,
         );

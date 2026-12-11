@@ -140,6 +140,7 @@ export async function createBot({ config, db, logger, i18n, overrides = {} }) {
     startHandlers,
     config,
     mediaPicker,
+    rateLimiter,
   });
 
   try {

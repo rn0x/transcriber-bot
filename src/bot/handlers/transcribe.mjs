@@ -3,23 +3,13 @@ import { getMediaDescriptor, sendSubscriptionPrompt } from '../helpers.mjs';
 import { languagePickKeyboard } from '../keyboards/index.mjs';
 
 export function registerMediaHandlers(bot, deps) {
-  const { jobs, users, quota, subscription, settings, rateLimiter, i18n, logger, audit, mediaPicker } = deps;
+  const { quota, subscription, settings, i18n, logger, audit, mediaPicker } = deps;
 
   function mediaLimitOptions() {
     return {
       maxMb: settings.get('max_file_mb'),
       maxDurationMin: settings.get('max_duration_min'),
     };
-  }
-
-  async function rejectRateLimit(ctx, result) {
-    const language = ctx.state.language;
-    let key = 'errors.rateLimited';
-    if (result.action === 'ban') key = 'errors.rateBanned';
-    else if (result.action === 'mute') key = 'errors.rateMuted';
-    else if (result.action === 'warn') key = 'errors.rateWarning';
-    const params = result.action === 'warn' ? { count: result.count } : {};
-    await ctx.reply(i18n.t(language, key, params), { parse_mode: 'HTML' });
   }
 
   bot.on('message', async (ctx) => {
@@ -46,19 +36,6 @@ export function registerMediaHandlers(bot, deps) {
     if (descriptor.exceedsDuration) {
       await ctx.reply(i18n.t(language, 'media.durationTooLong', { maxDurationMin: limits.maxDurationMin }), {
         parse_mode: 'HTML',
-      });
-      return;
-    }
-
-    const cached = jobs.findCachedResult(descriptor.fileUniqueId, user.id);
-    if (cached) {
-      await ctx.reply(i18n.t(language, 'queue.cacheHit'), { parse_mode: 'HTML' });
-      await jobs.sendCachedResult({
-        chatId: ctx.chat.id,
-        messageId: null,
-        user,
-        cached,
-        sourceJob: { id: cached.payload.job_id ?? 'cached' },
       });
       return;
     }
@@ -98,12 +75,6 @@ export function registerMediaHandlers(bot, deps) {
           return;
         }
       }
-    }
-
-    const jobRate = rateLimiter.checkJob(user.id);
-    if (!jobRate.allowed) {
-      await rejectRateLimit(ctx, jobRate);
-      return;
     }
 
     const defaultAsr = user.asr_language || settings.get('asr_language');

@@ -227,8 +227,7 @@ test('a cached file is delivered again without consuming another attempt', { tim
   const before = services.users.getUser(1).free_used;
   await new Promise((resolve) => setTimeout(resolve, 2200));
   await send(voiceMessage('cache-unique'), from);
-  const cachedMessage = mock.messages.find((message) => String(message.text ?? '').includes('نتيجة سابقة'));
-  assert.ok(cachedMessage, 'cache hit notice should be sent');
+  await pickLanguage(from, 'auto');
   await new Promise((resolve) => setTimeout(resolve, 500));
   assert.equal(services.users.getUser(1).free_used, before);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs').get().n, 1);

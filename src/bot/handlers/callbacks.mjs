@@ -3,7 +3,7 @@ import { parseCallbackData, queueEstimate, sendSubscriptionPrompt } from '../hel
 import { cancelKeyboard } from '../keyboards/index.mjs';
 
 export function registerCallbackHandlers(bot, deps) {
-  const { jobs, subscription, users, i18n, logger, admin, config, mediaPicker } = deps;
+  const { jobs, subscription, users, i18n, logger, admin, config, mediaPicker, rateLimiter } = deps;
   const startHandlers = deps.startHandlers;
 
   bot.on('callback_query:data', async (ctx) => {
@@ -43,7 +43,41 @@ export function registerCallbackHandlers(bot, deps) {
         text: i18n.t(language, 'languagePick.selected', { language: selectedLabel }),
       });
       const promptMessageId = ctx.callbackQuery.message?.message_id;
+      const cached = jobs.findCachedResult(
+        picked.item.descriptor.fileUniqueId,
+        user.id,
+        parsed.language,
+      );
+      if (cached) {
+        try {
+          await jobs.sendCachedResult({
+            chatId: picked.item.chatId,
+            messageId: promptMessageId ?? null,
+            user,
+            cached,
+            sourceJob: { id: cached.payload.job_id ?? 'cached' },
+          });
+        } catch (error) {
+          logger.error({ err: error, userId: user.id }, 'cached result delivery failed');
+          await ctx
+            .editMessageText(i18n.t(language, 'errors.processingFailed'), { parse_mode: 'HTML' })
+            .catch(() => {});
+        }
+        return;
+      }
       try {
+        const jobRate = rateLimiter.checkJob(user.id);
+        if (!jobRate.allowed) {
+          let key = 'errors.rateLimited';
+          if (jobRate.action === 'ban') key = 'errors.rateBanned';
+          else if (jobRate.action === 'mute') key = 'errors.rateMuted';
+          else if (jobRate.action === 'warn') key = 'errors.rateWarning';
+          const params = jobRate.action === 'warn' ? { count: jobRate.count } : {};
+          await ctx
+            .editMessageText(i18n.t(language, key, params), { parse_mode: 'HTML', reply_markup: undefined })
+            .catch(() => {});
+          return;
+        }
         const created = jobs.enqueue({
           user,
           chatId: picked.item.chatId,
