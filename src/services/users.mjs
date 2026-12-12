@@ -38,7 +38,10 @@ export function createUsersService(db, config) {
       username = excluded.username,
       first_name = excluded.first_name,
       is_admin = MAX(users.is_admin, excluded.is_admin),
-      last_seen_at = excluded.last_seen_at
+      last_seen_at = excluded.last_seen_at,
+      -- Any update from the user means the bot is reachable again.
+      blocked = 0,
+      blocked_at = NULL
   `);
   const selectAdmin = db.prepare('SELECT 1 AS ok FROM admins WHERE user_id = ?');
   const insertAdmin = db.prepare('INSERT OR IGNORE INTO admins (user_id, added_by, created_at) VALUES (?, ?, ?)');
@@ -54,8 +57,10 @@ export function createUsersService(db, config) {
   const grantAttemptsStmt = db.prepare('UPDATE users SET bonus_attempts = bonus_attempts + ? WHERE id = ?');
   const stmtResetFreeUsed = db.prepare('UPDATE users SET free_used = 0, bonus_attempts = 0 WHERE id = ?');
   const stmtMarkOnboarded = db.prepare('UPDATE users SET onboarded = 1 WHERE id = ?');
+  const stmtSetBlocked = db.prepare('UPDATE users SET blocked = ?, blocked_at = ? WHERE id = ?');
   const countAll = db.prepare('SELECT COUNT(*) AS n FROM users');
   const countBanned = db.prepare('SELECT COUNT(*) AS n FROM users WHERE is_banned = 1');
+  const countBlocked = db.prepare('SELECT COUNT(*) AS n FROM users WHERE blocked = 1');
   const listRecent = db.prepare('SELECT * FROM users ORDER BY last_seen_at DESC LIMIT ?');
   const listPageStmt = db.prepare('SELECT * FROM users ORDER BY last_seen_at DESC LIMIT ? OFFSET ?');
   const search = db.prepare(`
@@ -168,6 +173,10 @@ export function createUsersService(db, config) {
     stmtMarkOnboarded.run(userId);
   }
 
+  function setBlocked(userId, blocked) {
+    stmtSetBlocked.run(blocked ? 1 : 0, blocked ? nowIso() : null, userId);
+  }
+
   function grantAttempts(userId, count = 1) {
     const amount = Math.max(1, Math.min(1000, Number(count) || 1));
     grantAttemptsStmt.run(amount, userId);
@@ -177,6 +186,7 @@ export function createUsersService(db, config) {
     return {
       total: countAll.get().n,
       banned: countBanned.get().n,
+      blocked: countBlocked.get().n,
     };
   }
 
@@ -219,6 +229,7 @@ export function createUsersService(db, config) {
     addFreeUsed,
     resetFreeUsed,
     markOnboarded,
+    setBlocked,
     grantAttempts,
     stats,
     recent,

@@ -45,10 +45,10 @@ export function createBroadcastService({ db, api, users, i18n, logger, config })
   `);
   const batchUsers = db.prepare(`
     SELECT id FROM users
-    WHERE id > ? AND is_banned = 0
+    WHERE id > ? AND is_banned = 0 AND blocked = 0
     ORDER BY id ASC LIMIT 200
   `);
-  const countRecipients = db.prepare('SELECT COUNT(*) AS n FROM users WHERE is_banned = 0');
+  const countRecipients = db.prepare('SELECT COUNT(*) AS n FROM users WHERE is_banned = 0 AND blocked = 0');
   const insertFailure = db.prepare(`
     INSERT INTO broadcast_failures (broadcast_id, user_id, error, created_at) VALUES (?, ?, ?, ?)
   `);
@@ -107,7 +107,12 @@ export function createBroadcastService({ db, api, users, i18n, logger, config })
           await sleep(waitMs);
           continue;
         }
-        if (info.code === 403) return { ok: false, error: info.description || 'blocked' };
+        if (info.code === 403) {
+          // The user blocked the bot or deleted the account: flag them so
+          // future broadcasts and notifications skip them.
+          users.setBlocked(userId, true);
+          return { ok: false, error: info.description || 'blocked' };
+        }
         if (attempt >= 5) return { ok: false, error: info.description || error.message };
         await sleep(500 * attempt);
       }

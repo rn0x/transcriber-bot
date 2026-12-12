@@ -35,11 +35,12 @@ test('migrations create all tables, indexes and foreign keys', () => {
   assert.ok(indexes.includes('idx_jobs_status_updated'));
   assert.ok(indexes.includes('idx_users_username'));
   const migrations = db.prepare('SELECT version FROM schema_migrations').all();
-  assert.equal(migrations.length, 6);
+  assert.equal(migrations.length, 7);
   const userColumns = db.prepare('PRAGMA table_info(users)').all().map((column) => column.name);
   assert.ok(userColumns.includes('bonus_attempts'));
   assert.ok(userColumns.includes('asr_language'));
   assert.ok(userColumns.includes('onboarded'));
+  assert.ok(userColumns.includes('blocked'));
   const jobColumns = db.prepare('PRAGMA table_info(jobs)').all().map((column) => column.name);
   assert.ok(jobColumns.includes('asr_language'));
   const resultColumns = db.prepare('PRAGMA table_info(results)').all().map((column) => column.name);
@@ -51,7 +52,7 @@ test('migration is idempotent', () => {
   const db = openDatabase(':memory:');
   migrate(db);
   migrate(db);
-  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n, 6);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM schema_migrations').get().n, 7);
   db.close();
 });
 

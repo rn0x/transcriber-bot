@@ -103,6 +103,10 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
 - **Verification shows per-channel status.** The subscription prompt requests
   only the channels the user has not joined, and pressing verify lists every
   channel with ✅/❌ (⚠️ on a check error).
+- **Blocked users are flagged, not deleted.** A Telegram 403 (blocked bot or
+  deactivated account) sets `users.blocked=1`, keeps the row and its usage
+  history, skips the user in broadcasts, and does not raise an admin alert. Any
+  later update from the user clears the flag.
 - **Buttons are emoji-free.** Reply and inline keyboard labels avoid emoji;
   selection markers use a plain `✓`. Message bodies may still use decorative
   emoji.
@@ -185,7 +189,7 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
 
 ## Testing
 
-- `npm test` runs 63 tests: config, migrations, quotas/timezone, formatting,
+- `npm test` runs 64 tests: config, migrations, quotas/timezone, formatting,
   subscription cache/errors, rate-limit escalation, 100-user broadcast with 429,
   media probing and 30-minute segmentation, real transcribe.cpp ASR on
   `test/fixtures/jfk.wav`, Telegram-mock bot integration, 100-job soak,

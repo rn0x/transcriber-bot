@@ -67,6 +67,7 @@ export function createAdminHandlers(deps) {
       language: i18n.t(language, `languages.${user.language}`),
       admin: user.is_admin ? i18n.t(language, 'common.yes') : i18n.t(language, 'common.no'),
       banned: user.is_banned ? i18n.t(language, 'common.yes') : i18n.t(language, 'common.no'),
+      blocked: user.blocked ? i18n.t(language, 'common.yes') : i18n.t(language, 'common.no'),
       vip: user.is_vip ? i18n.t(language, 'common.yes') : i18n.t(language, 'common.no'),
       freeUsed: user.free_used,
       freeLeft: quota.freeAttemptsRemaining(user),
@@ -106,6 +107,7 @@ export function createAdminHandlers(deps) {
       i18n.t(language, 'admin.stats.body', {
         users: userStats.total,
         banned: userStats.banned,
+        blocked: userStats.blocked,
         jobs: jobStats.jobs,
         minutes: (usage.seconds / 60).toFixed(1),
         queue: jobStats.queue,

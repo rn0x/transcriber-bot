@@ -2,7 +2,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import PQueue from 'p-queue';
 import { InputFile } from 'grammy';
-import { AppError, createErrorId } from '../utils/errors.mjs';
+import { AppError, createErrorId, isTelegramBlockedError } from '../utils/errors.mjs';
 import { ensureDir, removeDir } from '../utils/paths.mjs';
 import { escapeHtml, formatDuration } from '../utils/text.mjs';
 import { nowIso, sleep, startOfLocalDayIso } from '../utils/time.mjs';
@@ -391,7 +391,12 @@ export function createJobsService({
       output_format: user.output_format ?? 'text',
       file_name: cached.payload.file_name,
     };
-    await deliver(job, user, cached.payload, { cached: true });
+    try {
+      await deliver(job, user, cached.payload, { cached: true });
+    } catch (error) {
+      if (isTelegramBlockedError(error)) users.setBlocked(user.id, true);
+      throw error;
+    }
     audit.record(user.id, 'cache_hit', String(job.id), { fileUniqueId: cached.row.file_unique_id });
   }
 
@@ -411,6 +416,10 @@ export function createJobsService({
     }
     if (user.is_banned) {
       setFailed.run('USER_BANNED', 'user banned before processing', nowIso(), nowIso(), job.id);
+      return;
+    }
+    if (user.blocked) {
+      setFailed.run('USER_BLOCKED', 'user blocked the bot before processing', nowIso(), nowIso(), job.id);
       return;
     }
 
@@ -570,6 +579,13 @@ export function createJobsService({
           }).catch(() => {});
           await sendSubscriptionRequired(job, user, check);
         }
+      } else if (isTelegramBlockedError(error)) {
+        users.setBlocked(job.user_id, true);
+        setFailed.run('USER_BLOCKED', 'bot was blocked by the user', nowIso(), nowIso(), job.id);
+        logger.warn(
+          { jobId: job.id, userId: job.user_id },
+          'job delivery failed because the user blocked the bot',
+        );
       } else {
         deleteResultByJob.run(job.id);
         if (error?.code === 'ASR_OUT_OF_MEMORY') {

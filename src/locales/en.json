@@ -222,7 +222,7 @@
     },
     "stats": {
       "title": "📊 <b>Bot statistics</b>",
-      "body": "Users: <b>{{users}}</b> (banned: {{banned}})\nJobs today: <b>{{jobs}}</b>\nMinutes today: <b>{{minutes}}</b>\nQueue: <b>{{queue}}</b>\nActive: <b>{{active}}</b>\nErrors today: <b>{{errors}}</b>\nAverage speed: <b>{{speed}}</b>\nMemory (RSS): <b>{{rss}}</b> MB"
+      "body": "Users: <b>{{users}}</b> (banned: {{banned}}, blocked the bot: {{blocked}})\nJobs today: <b>{{jobs}}</b>\nMinutes today: <b>{{minutes}}</b>\nQueue: <b>{{queue}}</b>\nActive: <b>{{active}}</b>\nErrors today: <b>{{errors}}</b>\nAverage speed: <b>{{speed}}</b>\nMemory (RSS): <b>{{rss}}</b> MB"
     },
     "users": {
       "title": "👤 Users",
@@ -230,7 +230,7 @@
       "prompt": "Send a user id or @username, or use the commands below:",
       "help": "<b>User management commands:</b>\n/user [id|@username] — show a user profile\n/ban [id|@username] — ban a user\n/unban [id|@username] — unban a user\n/grant [id|@username] [count] — grant extra attempts\n/setquota [id|@username] [minutes|off] — set the daily quota\n/resetusage [id|@username] — reset today's usage\n/resetfree [id|@username] — reset free attempts\n/vip [id|@username] on|off — enable or disable VIP\n/mute [id|@username] [minutes] — mute temporarily\n/unmute [id|@username] — remove the mute\n/addadmin [id|@username] — promote to admin\n/deladmin [id|@username] — remove admin rights\n\nFor every command: /adminhelp",
       "notFound": "User not found.",
-      "profile": "👤 <b>User profile</b>\n\nID: <code>{{id}}</code>\nName: {{name}}\nUsername: {{username}}\nLanguage: {{language}}\nAdmin: {{admin}}\nBanned: {{banned}}\nVIP: {{vip}}\nFree attempts: {{freeUsed}} used, {{freeLeft}} left\nDaily quota: {{used}} / {{limit}}\nOutput format: {{format}}\nLast seen: {{lastSeen}}",
+      "profile": "👤 <b>User profile</b>\n\nID: <code>{{id}}</code>\nName: {{name}}\nUsername: {{username}}\nLanguage: {{language}}\nAdmin: {{admin}}\nBanned: {{banned}}\nBlocked the bot: {{blocked}}\nVIP: {{vip}}\nFree attempts: {{freeUsed}} used, {{freeLeft}} left\nDaily quota: {{used}} / {{limit}}\nOutput format: {{format}}\nLast seen: {{lastSeen}}",
       "banned": "User banned.",
       "unbanned": "User unbanned.",
       "granted": "Granted {{count}} extra attempts.",

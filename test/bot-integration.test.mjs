@@ -417,6 +417,23 @@ test('groups and supergroups are ignored completely, including admins', { timeou
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get().n, 0);
 });
 
+test('a blocked user is flagged, charged nothing, and does not alert admins', { timeout: 60_000 }, async (t) => {
+  const { mock, db, services, send, pickLanguage, voiceMessage, user } = await setup(t);
+  const from = user(16);
+  await send(voiceMessage('blocked-unique'), from);
+  mock.setSendMessageError(16, 403, 'Forbidden: bot was blocked by the user');
+  await pickLanguage(from, 'auto');
+  const job = await waitForJob(db, "status = 'failed'");
+  assert.equal(job.user_id, 16);
+  assert.equal(job.error_code, 'USER_BLOCKED');
+  assert.equal(services.users.getUser(16).blocked, 1);
+  assert.equal(services.users.getUser(16).free_used, 0);
+  const adminAlert = mock.messages.find(
+    (message) => message.chat?.id === ADMIN_ID && String(message.text ?? '').includes('فشلت وظيفة'),
+  );
+  assert.equal(adminAlert, undefined, 'blocked users must not alert admins');
+});
+
 test('the admin users panel paginates instead of sending one huge message', { timeout: 20_000 }, async (t) => {
   const { mock, services, sendCallback, sendCommand, user } = await setup(t);
   for (let id = 200; id < 214; id += 1) {

@@ -64,7 +64,7 @@ async function setup({ usersCount = 100, rate = 29 } = {}) {
 }
 
 test('broadcast reaches 100 users, respects 429 and records failures', async () => {
-  const { db, service, copied, reports, setThrottleOnce } = await setup();
+  const { db, service, users, copied, reports, setThrottleOnce } = await setup();
   setThrottleOnce(1001);
   const { broadcast } = service.create(999, 999, 1);
   assert.equal(broadcast.total, 100);
@@ -80,6 +80,10 @@ test('broadcast reaches 100 users, respects 429 and records failures', async () 
   assert.match(failures[0].error, /blocked/);
   assert.ok(reports.length >= 1, 'admin should receive a report');
   assert.match(reports[0].text, /100/);
+  // The blocked user is flagged and excluded from the next broadcast.
+  assert.equal(users.getUser(1005).blocked, 1);
+  const next = service.create(999, 999, 1).broadcast;
+  assert.equal(next.total, 99);
   db.close();
 });
 

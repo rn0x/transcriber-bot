@@ -6,6 +6,7 @@ export async function createTelegramMock({ token, botUser, filePath, fileBuffer 
   const messages = [];
   const memberships = new Map();
   const forcedErrors = new Map();
+  const sendMessageErrors = new Map();
   let nextMessageId = 1000;
   let server;
   let port;
@@ -39,6 +40,11 @@ export async function createTelegramMock({ token, botUser, filePath, fileBuffer 
     setMyCommands: (_body, res) => ok(res, true),
     sendMessage: (_body, res) => {
       const chatId = Number(_body.chat_id);
+      const forced = sendMessageErrors.get(chatId);
+      if (forced) {
+        fail(res, forced.code, forced.description);
+        return;
+      }
       const message = botMessage(chatId, { text: _body.text, reply_markup: _body.reply_markup });
       messages.push(message);
       ok(res, message);
@@ -140,6 +146,9 @@ export async function createTelegramMock({ token, botUser, filePath, fileBuffer 
     },
     setForcedError(chatId, userId, code, description) {
       forcedErrors.set(`${chatId}:${userId}`, { code, description });
+    },
+    setSendMessageError(chatId, code, description) {
+      sendMessageErrors.set(Number(chatId), { code, description });
     },
     waitFor(predicate, { timeoutMs = 15_000, intervalMs = 25 } = {}) {
       const started = Date.now();
