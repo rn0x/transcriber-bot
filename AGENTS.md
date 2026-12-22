@@ -137,6 +137,11 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
   (`ASR_THREADS`, `ASR_ACCURATE_POOL_SIZE`, `ASR_FAST_POOL_SIZE`,
   `QUEUE_CONCURRENCY`) win. `ACCURATE_MODE_DEFAULT=true`, so the accurate model
   is the default.
+- **Model routing for long files.** `long_fast_threshold_min` (default `0` =
+  off) makes files longer than that many minutes use the lighter/faster model
+  while shorter files use the accurate model. It is editable from the admin
+  settings panel (preset buttons 0/30/60/90/120) and `/set`. When
+  `accurate_mode` is off all files use the fast model regardless.
 - **Fair mixed-workload scheduling.** Jobs use `FairJobQueue` (dynamic
   comparator: short jobs preferred, aging prevents starvation, admin priority
   dominant). Segments are dispatched round-robin across batches with a worker

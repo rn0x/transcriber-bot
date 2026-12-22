@@ -26,7 +26,8 @@ generated from `assets/social-preview.html`). To activate it on GitHub, open
 - Voice، Audio، Video، Video Note، وملفات الصوت/الفيديو والمحوّلة.
 - يعمل في الدردشة الخاصة فقط؛ المجموعات والقنوات تُتجاهل تمامًا حتى لأوامر المدير.
 - اختيار لغة التفريغ عند كل ملف: Auto أو العربية/الإنجليزية/الصينية وغيرها (14 لغة).
-- طابور دائم في SQLite + p-queue، استعادة بعد إعادة التشغيل، وإلغاء فوري.
+- طابور عادل في SQLite مع استعادة بعد إعادة التشغيل، إلغاء فوري، ونقاط
+  استئناف للمقاطع (checkpoints).
 - حصة مجانية (`FREE_ATTEMPTS`) ثم بوابة اشتراك بقنوات قابلة للإدارة.
 - حصة يومية للمشتركين بالدقائق (`DAILY_MINUTES`) وVIP بلا حد.
 - مخرجات: نص في المحادثة، TXT، JSON، SQL، SRT، VTT.
@@ -225,10 +226,13 @@ ASR الحقيقي يستخدم `test/fixtures/jfk.wav` وموديل nano.
 ```text
 /start     البداية
 /help      المساعدة والحدود
-/settings  اللغة وصيغة المخرجات
+/settings  اللغة وصيغة المخرجات ولغة التفريغ الافتراضية
 /account   الاستخدام والحصة
 /cancel    إلغاء الوظيفة الحالية
 ```
+
+> ملاحظة: `/settings` للمستخدم العادي. إعدادات البوت العامة (ومنها النماذج
+> والأزرار التي في الصورة) تكون من لوحة المدير `/admin` ← زر **الإعدادات**.
 
 ### أوامر المدير
 
@@ -265,6 +269,46 @@ ASR الحقيقي يستخدم `test/fixtures/jfk.wav` وموديل nano.
 /broadcast               بث رسالة لكل المستخدمين
 /logs                    آخر الأحداث
 ```
+
+### إعدادات المدير واختيار النموذج (الأدق / الأخف)
+
+يدخل المدير إلى لوحة الإعدادات من `/admin` ثم زر **الإعدادات**، وتظهر الأزرار
+التالية:
+
+- **الصيانة: مفعل/معطل** — إيقاف البوت مؤقتًا عن المستخدمين (المدير لا يتأثر).
+- **السماح عند تعذر الفحص: مفعل/معطل** — السماح بالمرور إذا فشل فحص قنوات الاشتراك.
+- **وضع الدقة: مفعل/معطل** (`accurate_mode`) — عند التفعيل (الافتراضي) يكون
+  النموذج الأدق `cohere-transcribe-2.0-Q4_K_M` هو الأساس. عند التعطيل تُفرَّغ
+  كل الملفات بالنموذج الأخف `nano Q8_0`.
+- **أزرار «الطويل»** (`long_fast_threshold_min`) — تحدد الحد الزمني الذي تبدأ
+  عنده الملفات الطويلة باستخدام النموذج الأخف بينما تبقى الملفات القصيرة على
+  النموذج الأدق. علامة ✓ تدل على الاختيار المفعّل حاليًا:
+  - **الطويل: إيقاف** = `0` (الافتراضي) — الميزة معطلة، وكل الملفات تستخدم النموذج الأدق.
+  - **الطويل > 30 د / 60 د / 90 د / 120 د** — مثال: عند اختيار «الطويل > 30 د»
+    فإن الملف الأطول من 30 دقيقة يستخدم النموذج الأخف، والملف الأقصر أو
+    المساوي لـ 30 دقيقة يبقى على النموذج الأدق.
+  - يمكن تعيين أي حد آخر بالأمر:
+    ```text
+    /set long_fast_threshold_min 45
+    /set long_fast_threshold_min 0
+    ```
+  - عند تعطيل «وضع الدقة» تصبح كل الملفات على النموذج الأخف بغض النظر عن هذا الحد.
+  - في `.env` يمكن ضبط الافتراضي عند أول تشغيل عبر `LONG_FAST_THRESHOLD_MIN`
+    و `ACCURATE_MODE_DEFAULT` (القيم المخزّنة من لوحة المدير تبقى بعد إعادة التشغيل).
+
+بقية الإعدادات القابلة للتغيير عبر `/set <key> <value>`:
+
+| المفتاح | الافتراضي | الوصف |
+| --- | --- | --- |
+| `free_attempts` | `5` | عدد المحاولات المجانية قبل بوابة الاشتراك |
+| `daily_minutes` | `120` | الحصة اليومية للمشتركين بالدقائق |
+| `max_file_mb` | `2000` | أقصى حجم ملف بالميجابايت |
+| `max_duration_min` | `180` | أقصى مدة ملف بالدقائق |
+| `maintenance` | `off` | وضع الصيانة |
+| `fail_open` | `off` | السماح عند تعذر فحص الاشتراك |
+| `accurate_mode` | `on` | استخدام النموذج الأدق افتراضيًا |
+| `long_fast_threshold_min` | `0` | حد استخدام النموذج الأخف للملفات الطويلة (0 = معطل) |
+| `asr_language` | `auto` | لغة التفريغ الافتراضية العامة |
 
 ### لغة التفريغ
 
@@ -459,6 +503,52 @@ channels). Manage them from `/admin` or with `/addchannel`, `/testchannel`,
 `require_all=1` marks a channel mandatory. If no channel is mandatory, joining
 any one is enough. Configuration errors are reported to admins once per hour
 and never consume a user's quota.
+
+### Admin commands and model routing
+
+Use `/admin` to open the admin panel (`/adminhelp` lists every command):
+
+```text
+/admin                   admin panel (stats, system, queue, users, channels, settings, broadcast, logs)
+/adminhelp               full admin command reference
+/stats                   comprehensive bot statistics (all-time + today)
+/system                  hardware, ASR pools, ETA and active jobs
+/queue [page]            paginated queue with contact links, media type, duration, stage and cancel buttons
+/user <id|@username>     show a user profile
+/ban /unban <id|@username>
+/mute /unmute <id|@username> [minutes]
+/grant <id|@username> [count]
+/setquota <id|@username> <minutes|off>
+/resetusage <id|@username>
+/resetfree <id|@username>
+/vip <id|@username> on|off
+/addadmin /deladmin <id|@username>
+/channels /addchannel /delchannel /togglechannel /requireall /testchannel
+/set <key> <value>       change a global setting
+/broadcast               broadcast a message to all users
+/logs                    recent admin events
+```
+
+The admin panel **Settings** page controls:
+
+- **maintenance** — block user requests while admins still have access.
+- **fail_open** — allow access when the subscription channel check is unavailable.
+- **accurate_mode** — when on (default) the accurate `Q4_K_M` model is the base;
+  when off every file uses the lighter `nano Q8_0` model.
+- **Long files** (`long_fast_threshold_min`) — chooses when long files switch to
+  the lighter model while shorter files stay on the accurate model. The ✓ marks
+  the active choice:
+  - **Long: off** (`0`, default) — feature disabled, all files use the accurate model.
+  - **Long > 30m / 60m / 90m / 120m** — files strictly longer than that many
+    minutes use the lighter model; shorter or equal files use the accurate model.
+  - Any other threshold: `/set long_fast_threshold_min 45` (and `0` to turn off).
+  - If `accurate_mode` is off, all files use the lighter model regardless of this threshold.
+  - `.env` defaults are `LONG_FAST_THRESHOLD_MIN=0` and `ACCURATE_MODE_DEFAULT=true`;
+    changes saved from the admin panel persist in SQLite across restarts.
+
+Other `/set` keys: `free_attempts`, `daily_minutes`, `max_file_mb`,
+`max_duration_min`, `maintenance`, `fail_open`, `accurate_mode`,
+`long_fast_threshold_min`, `asr_language`.
 
 ### Testing
 
