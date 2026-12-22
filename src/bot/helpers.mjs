@@ -65,9 +65,14 @@ export function getMediaDescriptor(message, { maxMb, maxDurationMin }) {
   };
 }
 
-export function queueEstimate({ position, durationSec, language = 'ar' }) {
-  const estimatedSeconds = Math.max(8, (Number(durationSec) || 60) / 8 + 12 + Math.max(0, position) * 20);
-  return formatDuration(estimatedSeconds, language);
+export function queueEstimate({ position, durationSec, language = 'ar', etaSec, audioAheadSec }) {
+  const estimatedSeconds = Number.isFinite(Number(etaSec))
+    ? Number(etaSec)
+    : Math.max(8, (Number(durationSec) || 60) / 5 + 10 + Math.max(0, Number(position) - 1) * 15);
+  const rounded = Math.max(3, Math.ceil(estimatedSeconds / 5) * 5);
+  // Keep the audio-ahead value available to callers that show it separately.
+  void audioAheadSec;
+  return formatDuration(rounded, language);
 }
 
 export function isPrivateChat(ctx) {

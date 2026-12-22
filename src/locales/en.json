@@ -63,6 +63,7 @@
     "expired": "This selection expired. Send the file again."
   },
   "start": {
+    "welcome": "👋 <b>Welcome {{name}}</b>\n\nI transcribe voice messages, videos and audio files into text privately on this server.\n\n<b>How to use:</b>\nSend a voice note, video or audio file, choose the language from the buttons, and I will send you the text.\n\n<b>Features and limits:</b>\n• Audio/video files up to {{maxMb}} MB and {{maxMinutes}} minutes.\n• Output formats: text, TXT, JSON, SQL, SRT, VTT.\n• Results stay available for 24 hours to resend formats without reprocessing.\n• Cancel any job from the cancel button.\n• Private chats only.\n\n<b>Commands:</b>\n/start Home • /settings Settings • /account My account • /cancel Cancel job\n\n📊 <b>Bot statistics</b>\n• Transcribed files: <b>{{files}}</b>\n• Transcribed minutes: <b>{{minutes}}</b>\n• Users: <b>{{users}}</b>\n• Processing now: <b>{{active}}</b>",
     "greeting": "Welcome {{name}} 👋",
     "description": "Send me a voice note, audio, or video and I will transcribe it locally and privately.",
     "sendMedia": "Send a voice message, audio, video, or an audio/video file now.",
@@ -116,7 +117,7 @@
     "forwarded": "Forwarded message received."
   },
   "queue": {
-    "queued": "⏳ <b>Your request is queued</b>\n\nPosition: <b>{{position}}</b>\nEstimate: <b>{{estimate}}</b>\n\nYou can cancel at any time.",
+    "queued": "⏳ <b>Your request is queued</b>\n\nPosition: <b>{{position}}</b>\nJobs ahead: <b>{{ahead}}</b>\nAudio ahead: <b>{{audioAhead}}</b>\nEstimated wait: <b>{{estimate}}</b>\n\nYou can cancel at any time.",
     "processing": "⚙️ <b>Processing</b>",
     "downloading": "⬇️ Downloading…",
     "converting": "🎚 Converting audio…",
@@ -218,11 +219,49 @@
     "denied": "This panel is for admins only.",
     "help": {
       "title": "🛠 <b>Admin commands</b>",
-      "body": "<b>Users:</b>\n/user [id|@username] — show a user profile\n/ban [id|@username] — ban a user\n/unban [id|@username] — unban a user\n/grant [id|@username] [count] — grant extra attempts\n/setquota [id|@username] [minutes|off] — set the daily quota\n/resetusage [id|@username] — reset today's usage\n/resetfree [id|@username] — reset free attempts\n/vip [id|@username] on|off — enable or disable VIP\n/mute [id|@username] [minutes] — mute temporarily\n/unmute [id|@username] — remove the mute\n/addadmin [id|@username] — promote to admin\n/deladmin [id|@username] — remove admin rights\n\n<b>Subscription channels:</b>\n/channels — list channels\n/addchannel [@username|id] [invite] — add a channel\n/delchannel [id] — delete a channel\n/togglechannel [id] — enable or disable\n/requireall [id] [on|off] — make a channel mandatory\n/testchannel [id] — test the bot's access\n\n<b>Settings and broadcast:</b>\n/stats — bot statistics\n/logs — recent events\n/set [key] [value] — change a setting\n/broadcast — broadcast a message to users"
+      "body": "<b>Users:</b>\n/user [id|@username] — show a user profile\n/ban [id|@username] — ban a user\n/unban [id|@username] — unban a user\n/grant [id|@username] [count] — grant extra attempts\n/setquota [id|@username] [minutes|off] — set the daily quota\n/resetusage [id|@username] — reset today's usage\n/resetfree [id|@username] — reset free attempts\n/vip [id|@username] on|off — enable or disable VIP\n/mute [id|@username] [minutes] — mute temporarily\n/unmute [id|@username] — remove the mute\n/addadmin [id|@username] — promote to admin\n/deladmin [id|@username] — remove admin rights\n\n<b>Subscription channels:</b>\n/channels — list channels\n/addchannel [@username|id] [invite] — add a channel\n/delchannel [id] — delete a channel\n/togglechannel [id] — enable or disable\n/requireall [id] [on|off] — make a channel mandatory\n/testchannel [id] — test the bot's access\n\n<b>Settings and broadcast:</b>\n/stats — comprehensive bot statistics\n/system — system, workers and queue status\n/queue [page] — paginated processing queue details\n/logs — recent events\n/set [key] [value] — change a setting\n/broadcast — broadcast a message to users"
     },
     "stats": {
       "title": "📊 <b>Bot statistics</b>",
+      "overallTitle": "📈 <b>All-time since first run</b>",
+      "overallLine": "• Jobs: <b>{{total}}</b> — done <b>{{done}}</b> • failed <b>{{failed}}</b> • cancelled <b>{{cancelled}}</b>\n• Queued/processing: <b>{{active}}</b>\n• Transcribed files: <b>{{files}}</b>\n• Transcribed minutes: <b>{{minutes}}</b> min ({{duration}})\n• Average speed: <b>{{speed}}</b>×\n• First job: {{firstAt}}\n• Last completion: {{lastDoneAt}}",
+      "mediaTitle": "🎞 <b>Transcribed files by kind</b>",
+      "mediaLine": "• {{kind}}: <b>{{count}}</b> — {{duration}}",
+      "kindVoice": "Voice notes",
+      "kindAudio": "Audio files",
+      "kindVideo": "Videos",
+      "kindVideoNote": "Video notes",
+      "kindDocument": "Documents",
+      "kindOther": "Other",
+      "usersTitle": "👥 <b>Users</b>",
+      "usersLine": "• Total: <b>{{total}}</b> • new today: <b>{{newToday}}</b> • active today: <b>{{activeToday}}</b>\n• Banned: {{banned}} • blocked the bot: {{blocked}}",
+      "todayTitle": "📅 <b>Today</b>",
+      "todayLine": "• Jobs: <b>{{jobs}}</b> — done <b>{{done}}</b> • failed <b>{{failed}}</b>\n• Minutes: <b>{{minutes}}</b>",
+      "errorsTitle": "⚠️ <b>All-time errors</b>",
+      "errorsEmpty": "No errors recorded.",
+      "errorLine": "• <code>{{code}}</code>: {{count}}",
       "body": "Users: <b>{{users}}</b> (banned: {{banned}}, blocked the bot: {{blocked}})\nJobs today: <b>{{jobs}}</b>\nMinutes today: <b>{{minutes}}</b>\nQueue: <b>{{queue}}</b>\nActive: <b>{{active}}</b>\nErrors today: <b>{{errors}}</b>\nAverage speed: <b>{{speed}}</b>\nMemory (RSS): <b>{{rss}}</b> MB"
+    },
+    "system": {
+      "title": "🖥 <b>System and processing status</b>",
+      "body": "CPU: <b>{{cpu}}</b> (physical cores: {{physical}}, container limit: {{quota}})\nMemory: <b>{{memory}}</b> MB (container limit: {{memLimit}})\nFree disk: <b>{{disk}}</b> MB\n\nAuto-tune mode: <b>{{mode}}</b>\nAccurate model: <b>{{workers}}</b> workers × <b>{{threads}}</b> threads\nFast model: <b>{{fastWorkers}}</b> workers × <b>{{fastThreads}}</b> threads\nPrepare concurrency: <b>{{prepare}}</b> • Queue concurrency: <b>{{pipeline}}</b> (current: {{concurrency}})\nQueue: waiting <b>{{queue}}</b> • processing <b>{{active}}</b> (transcribing {{transcribing}} • preparing {{preparing}}) • throughput capacity <b>{{totalSpeed}}</b>×\nProcess memory (RSS): <b>{{rss}}</b> MB",
+      "poolTitle": "⚙️ <b>ASR pools</b>",
+      "poolLine": "{{model}} — busy {{busy}}/{{workers}} (max {{maxWorkers}}) • threads {{threads}} • idle {{idle}} • queued segments {{queued}} • speed {{speed}}×",
+      "activeTitle": "📋 <b>Active requests</b>",
+      "activeEmpty": "No active requests.",
+      "jobLine": "• {{id}} — user {{userId}} — {{status}} — {{stage}} — {{progress}}%",
+      "moreActive": "… and {{count}} more — only the first 5 are shown, and cancel buttons apply to these five.",
+      "cancelJobButton": "Cancel {{id}}"
+    },
+    "queue": {
+      "title": "📋 <b>Processing queue</b>",
+      "summary": "Page {{page}} of {{pages}} • Active jobs: <b>{{total}}</b>\nTotal audio duration in queue: <b>{{duration}}</b>",
+      "empty": "The queue is currently empty.",
+      "jobHeader": "[{{index}}] <code>{{id}}</code>",
+      "userFallback": "Unknown user",
+      "jobMeta": "Type: {{kind}} • Duration: {{duration}} • Size: {{size}}",
+      "jobState": "Status: {{status}} — Stage: {{stage}} — Progress: {{progress}}% — Created: {{createdAt}}",
+      "cancelButton": "Cancel [{{index}}]"
     },
     "users": {
       "title": "👤 Users",
@@ -288,6 +327,8 @@
     },
     "buttons": {
       "stats": "Stats",
+      "system": "System",
+      "queue": "Queue",
       "users": "Users",
       "channels": "Channels",
       "settings": "Settings",

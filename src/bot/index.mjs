@@ -161,9 +161,14 @@ export async function createBot({ config, db, logger, i18n, overrides = {} }) {
   if (overrides.background !== false) {
     cleanup.start();
     broadcast.start();
+    if (typeof transcriber.warmup === 'function') {
+      transcriber
+        .warmup()
+        .catch((error) => logger.warn({ err: error }, 'ASR warmup failed'));
+    }
   }
 
-  async function shutdown({ timeoutMs = 12_000 } = {}) {
+  async function shutdown({ timeoutMs = config.jobDrainMs ?? 12_000 } = {}) {
     logger.info('shutting down bot services');
     mediaPicker.stop();
     cleanup.stop();

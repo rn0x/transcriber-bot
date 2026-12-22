@@ -34,7 +34,7 @@ function defaultsFromConfig(config) {
     max_duration_min: config.maxDurationMin,
     maintenance: false,
     fail_open: config.subscriptionFailOpen,
-    accurate_mode: false,
+    accurate_mode: config.accurateModeDefault !== false,
     asr_language: config.asrLanguage,
   };
 }

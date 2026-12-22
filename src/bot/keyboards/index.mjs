@@ -95,6 +95,9 @@ export function resultFormatKeyboard(i18n, language, jobId, currentFormat) {
 export function adminPanelKeyboard(i18n, language) {
   return new InlineKeyboard()
     .text(i18n.t(language, 'admin.buttons.stats'), 'admin:stats')
+    .text(i18n.t(language, 'admin.buttons.system'), 'admin:system')
+    .row()
+    .text(i18n.t(language, 'admin.buttons.queue'), 'admin:queue')
     .text(i18n.t(language, 'admin.buttons.users'), 'admin:users')
     .row()
     .text(i18n.t(language, 'admin.buttons.channels'), 'admin:channels')
@@ -102,6 +105,42 @@ export function adminPanelKeyboard(i18n, language) {
     .row()
     .text(i18n.t(language, 'admin.buttons.broadcast'), 'admin:broadcast')
     .text(i18n.t(language, 'admin.buttons.logs'), 'admin:logs');
+}
+
+export function adminQueueKeyboard(i18n, language, { page = 1, pages = 1, items = [], startIndex = 0 } = {}) {
+  const keyboard = new InlineKeyboard();
+  items.forEach((job, index) => {
+    const number = startIndex + index + 1;
+    keyboard
+      .text(
+        i18n.t(language, 'admin.queue.cancelButton', { index: number }),
+        `admin:canceljob:${job.id}:${page}`,
+      )
+      .row();
+  });
+  if (pages > 1 || items.length > 0) {
+    if (page > 1) keyboard.text(i18n.t(language, 'admin.buttons.prev'), `admin:queue:${page - 1}`);
+    if (items.length > 0) keyboard.text(i18n.t(language, 'common.refresh'), `admin:queue:${page}`);
+    if (page < pages) keyboard.text(i18n.t(language, 'admin.buttons.next'), `admin:queue:${page + 1}`);
+    keyboard.row();
+  }
+  keyboard.text(i18n.t(language, 'admin.buttons.back'), 'admin:panel');
+  return keyboard;
+}
+
+export function adminSystemKeyboard(i18n, language, activeJobs = []) {
+  const keyboard = new InlineKeyboard();
+  for (const job of activeJobs.slice(0, 5)) {
+    const shortId = String(job.id).slice(0, 8);
+    keyboard
+      .text(
+        i18n.t(language, 'admin.system.cancelJobButton', { id: shortId }),
+        `admin:canceljob:${job.id}`,
+      )
+      .row();
+  }
+  keyboard.text(i18n.t(language, 'admin.buttons.back'), 'admin:panel');
+  return keyboard;
 }
 
 export function adminUserKeyboard(i18n, language, user) {

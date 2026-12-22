@@ -2,7 +2,6 @@ import { AppError } from '../../utils/errors.mjs';
 import {
   channelStatusLines,
   parseCallbackData,
-  queueEstimate,
   rateLimitMessage,
   sendSubscriptionPrompt,
 } from '../helpers.mjs';
@@ -89,13 +88,7 @@ export function registerCallbackHandlers(bot, deps) {
           asrLanguage: parsed.language,
         });
         const { job } = created;
-        const position = Math.max(1, jobs.activeCount() + 1);
-        const estimate = queueEstimate({
-          position,
-          durationSec: picked.item.descriptor.duration,
-          language,
-        });
-        const queuedText = i18n.t(language, 'queue.queued', { position, estimate });
+        const queuedText = jobs.sendQueueMessage(job).text;
         let statusMessageId = promptMessageId;
         try {
           await ctx.editMessageText(queuedText, {

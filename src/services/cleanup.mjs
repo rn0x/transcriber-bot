@@ -7,6 +7,11 @@ import { logMemory } from './logger.mjs';
 export function createCleanupService({ db, config, logger, subscription, rateLimiter }) {
   const activeJobs = db.prepare("SELECT id FROM jobs WHERE status IN ('queued', 'processing')");
   const deleteExpiredResults = db.prepare('DELETE FROM results WHERE expires_at < ?');
+  const deleteOrphanedSegments = db.prepare(`
+    DELETE FROM job_segments
+    WHERE created_at < ?
+      AND job_id NOT IN (SELECT id FROM jobs WHERE status IN ('queued', 'processing'))
+  `);
   const deleteOldRateViolations = db.prepare('DELETE FROM rate_violations WHERE created_at < ?');
   const deleteOldAudit = db.prepare('DELETE FROM audit_log WHERE created_at < ?');
   let tempTimer = null;
@@ -31,6 +36,7 @@ export function createCleanupService({ db, config, logger, subscription, rateLim
       }
 
       stats.results = deleteExpiredResults.run(nowIso()).changes;
+      deleteOrphanedSegments.run(new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
       stats.violations = deleteOldRateViolations.run(
         new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
       ).changes;

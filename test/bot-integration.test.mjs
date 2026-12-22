@@ -515,3 +515,78 @@ test('invalid callback data is rejected without side effects', { timeout: 20_000
   const invalid = mock.callsOf('answerCallbackQuery').find((call) => /زر غير صالح/.test(String(call.body?.text ?? '')));
   assert.ok(invalid, 'unknown callback data must be rejected');
 });
+
+test('admin system panel shows detected hardware, pools and active jobs', { timeout: 20_000 }, async (t) => {
+  const { mock, sendCommand, user } = await setup(t);
+  await sendCommand('/system', user(ADMIN_ID));
+  const message = [...mock.messages]
+    .reverse()
+    .find((item) => item.chat?.id === ADMIN_ID && String(item.text ?? '').includes('حالة النظام'));
+  assert.ok(message, 'system panel should be sent');
+  assert.match(message.text, /وضع الإعداد التلقائي/);
+  assert.match(message.text, /الطلبات النشطة/);
+});
+
+test('admin queue paginates active jobs with media type and duration details', { timeout: 20_000 }, async (t) => {
+  const { mock, db, services, sendCommand, sendCallback, user } = await setup(t);
+  services.users.ensureUser({ id: 31, username: 'queue_user', first_name: 'Queue User', language_code: 'ar' });
+  const insert = db.prepare(`
+    INSERT INTO jobs (
+      id, user_id, chat_id, message_id, status, stage, file_name, mime_type, media_kind,
+      size_bytes, duration_sec, output_format, asr_language, progress, priority, attempts,
+      created_at, updated_at
+    ) VALUES (?, 31, 31, NULL, ?, ?, ?, ?, ?, ?, ?, 'text', 'ar', ?, 0, 1, ?, ?)
+  `);
+  const base = Date.parse('2026-12-22T10:00:00.000Z');
+  for (let index = 0; index < 8; index += 1) {
+    const queued = index === 7;
+    const id = `0000000${index}-1111-4111-8111-111111111111`;
+    insert.run(
+      id,
+      queued ? 'queued' : 'processing',
+      queued ? null : 'transcribe',
+      `file-${index}`,
+      index % 2 === 0 ? 'audio/ogg' : 'video/mp4',
+      index % 2 === 0 ? 'voice' : 'video',
+      1_500_000 + index,
+      index === 1 ? 3661 : 125 + index,
+      queued ? 0 : 20 + index,
+      new Date(base + index * 60_000).toISOString(),
+      new Date(base + index * 60_000).toISOString(),
+    );
+  }
+  await sendCommand('/queue', user(ADMIN_ID));
+  const page1 = [...mock.messages]
+    .reverse()
+    .find((message) => message.chat?.id === ADMIN_ID && String(message.text ?? '').includes('طابور المعالجة'));
+  assert.ok(page1, 'queue page should be sent');
+  assert.match(page1.text, /الصفحة 1 من 2/);
+  assert.match(page1.text, /النوع: فيديو/);
+  assert.match(page1.text, /النوع: رسائل صوتية/);
+  assert.match(page1.text, /المدة:/);
+  assert.match(page1.text, /Queue User/);
+  assert.match(page1.text, /https:\/\/t\.me\/queue_user/);
+  assert.match(page1.text, /tg:\/\/user\?id=31/);
+  assert.equal((page1.text.match(/^\[\d+\]/gm) ?? []).length, 6);
+
+  await sendCallback('admin:queue:2', user(ADMIN_ID));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  const page2 = [...mock.messages]
+    .reverse()
+    .find((message) => String(message.text ?? '').includes('الصفحة 2 من 2'));
+  assert.ok(page2, 'second queue page should be rendered');
+  assert.equal((page2.text.match(/^\[\d+\]/gm) ?? []).length, 2);
+});
+
+test('start and help share one welcome message with live stats', { timeout: 20_000 }, async (t) => {
+  const { mock, sendCommand, user } = await setup(t);
+  await sendCommand('/start', user(21));
+  await sendCommand('/help', user(21));
+  const welcome = mock.messages.filter(
+    (item) => item.chat?.id === 21 && String(item.text ?? '').includes('إحصائيات البوت'),
+  );
+  assert.ok(welcome.length >= 2, 'both /start and /help should send the unified welcome');
+  assert.match(welcome[0].text, /الملفات المفرغة/);
+  assert.match(welcome[0].text, /المستخدمون/);
+  assert.ok(welcome[1].text.includes('طريقة الاستخدام'), '/help should not use the old separate help text');
+});

@@ -31,6 +31,7 @@ npm run download:models # download nano Q8_0 (default)
 npm run download:models -- --profile all   # nano + accuracy model
 npm start               # production long polling
 npm run dev             # watch mode
+npm run system:info     # print auto-tuned hardware/pool configuration
 ```
 
 `npm start` requires a valid `.env` and `models/cohere-transcribe-2.0-nano-Q8_0.gguf`.
@@ -43,15 +44,16 @@ src/
   index.mjs                 process lifecycle, heartbeat, safe shutdown
   config.mjs                dotenv + zod validation, absolute paths
   db/index.mjs              better-sqlite3, PRAGMAs, migration runner
-  db/migrations/*.sql       versioned schema
+  db/migrations/            001-008 schema migrations (checkpoints in 008)
   bot/index.mjs             assembles services, middleware order, handlers
   bot/helpers.mjs           media extraction, callback parser, admin notifier
   bot/middlewares/          state init, dedupe, auth, rate limit, error handler
   bot/handlers/             start/settings/account, media, admin, callbacks
   bot/keyboards/            reply + inline keyboards
   services/                 users, settings, audit, quota, subscription,
-                            download, media, transcribe, jobs, format,
-                            broadcast, cleanup, rate-limit, i18n, logger
+                            download, media, transcribe, system-profile,
+                            job-queue, jobs, format, broadcast, cleanup,
+                            rate-limit, i18n, logger
   workers/asr.worker.mjs    worker_threads + transcribe-cpp, one model per worker
   utils/                    errors, text/path/time helpers
   locales/                  ar.json + en.json (all user-facing strings)
@@ -121,12 +123,33 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
   `(file_unique_id, user_id)` so one user's transcript never leaks to another.
 - **Job start is separate from enqueue.** `jobs.enqueue()` returns `start()`;
   the handler sends the queued message and stores its id first.
-- **Admin priority only.** Admins get p-queue priority `-100`. Short-before-long
-  ordering was not implemented because duration is unknown until after download;
-  it is documented as a deliberate limitation.
-- **One resident model.** `transcribe.mjs` keeps a single worker/model; switching
-  between fast/accurate mode terminates the old worker. This fits the 16 GB
-  CPU-only target.
+- **Admin priority with fair mixed ordering.** Admins get job priority `-100`.
+  Waiting jobs are ordered with shorter-duration preference and aging so long
+  files progress and are never starved; duration comes from Telegram metadata
+  and a size-based fallback only affects ordering/ETA, never validation.
+  Scheduler tests and implementation live in `job-queue.mjs` and `jobs.mjs`.
+- **ASR worker pools with auto-tuning.** `transcribe.mjs` keeps a pool per model
+  (accurate and fast are independent so switching modes never kills an active
+  worker). `system-profile.mjs` detects physical cores, cgroup CPU/RAM limits,
+  free disk and model sizes, and derives pool sizes, threads per worker, prepare
+  concurrency and pipeline concurrency. Extra workers scale on demand, idle
+  workers shrink, OOM removes a worker, and explicit env overrides
+  (`ASR_THREADS`, `ASR_ACCURATE_POOL_SIZE`, `ASR_FAST_POOL_SIZE`,
+  `QUEUE_CONCURRENCY`) win. `ACCURATE_MODE_DEFAULT=true`, so the accurate model
+  is the default.
+- **Fair mixed-workload scheduling.** Jobs use `FairJobQueue` (dynamic
+  comparator: short jobs preferred, aging prevents starvation, admin priority
+  dominant). Segments are dispatched round-robin across batches with a worker
+  cap per batch, and long jobs checkpoint each completed segment in
+  `job_segments` so restarts/shutdowns resume instead of re-transcribing.
+- **Live ETA and queue messages.** `estimateForJob` simulates fair sharing of
+  the pool using measured per-worker speed, queued audio durations and running
+  progress; waiting messages refresh every `ETA_UPDATE_MS`.
+- **Delivery resilience.** Telegram send/edit calls retry bounded 429/5xx/network
+  errors with `retry_after`/backoff. A transcript is cached before delivery; if
+  final delivery still fails, the job fails without charging quota but the
+  cached result stays available so resending the file delivers it. Graceful
+  shutdown requeues interrupted jobs instead of cancelling them.
 - **ASR language is chosen per file.** After a media message the bot shows an
   Auto + 14-language inline picker; the chosen code is stored on the job and
   overrides the user/global default. `/settings` stores a per-user default and
@@ -189,11 +212,15 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
 
 ## Testing
 
-- `npm test` runs 64 tests: config, migrations, quotas/timezone, formatting,
+- `npm test` runs 79 tests: config, migrations, quotas/timezone, formatting,
   subscription cache/errors, rate-limit escalation, 100-user broadcast with 429,
-  media probing and 30-minute segmentation, real transcribe.cpp ASR on
-  `test/fixtures/jfk.wav`, Telegram-mock bot integration, 100-job soak,
-  restart recovery, and locale/key consistency.
+  media probing and segmentation, auto-tune profile/pool scheduling/ETA,
+  short-job priority, all-time/media/error statistics, paginated admin queue,
+  checkpoints and delivery retry resilience, real transcribe.cpp ASR when
+  `test/fixtures/jfk.wav` and the model exist, Telegram-mock bot integration,
+  100-job soak, restart recovery, and locale/key consistency.
+- Latest verified result: 78 passed, 1 skipped (real ASR without local model),
+  0 failed.
 - The ASR test skips only when the model or fixture is missing.
 - Tests use `:memory:` SQLite except the WAL check.
 

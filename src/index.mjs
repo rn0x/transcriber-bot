@@ -47,8 +47,14 @@ async function main() {
       node: process.version,
       platform: process.platform,
       timezone: config.timezone,
-      queueConcurrency: config.queueConcurrency,
+      queueConcurrency:
+        config.queueConcurrency > 0
+          ? config.queueConcurrency
+          : config.runtimeProfile?.tuning?.pipelineConcurrency,
       model: path.basename(config.asrModelPath),
+      accurateModel: path.basename(config.asrAccurateModelPath),
+      autoTune: config.runtimeProfile?.tuning,
+      detected: config.runtimeProfile?.detected,
     },
     'starting transcription bot',
   );
@@ -90,11 +96,11 @@ async function main() {
     const force = setTimeout(() => {
       logger.error('graceful shutdown timed out; forcing exit');
       process.exit(1);
-    }, 15_000);
+    }, (config.jobDrainMs ?? 12_000) + 10_000);
     force.unref?.();
     try {
       await bot.stop().catch((error) => logger.warn({ err: error }, 'bot.stop failed'));
-      await shutdown({ timeoutMs: 10_000 });
+      await shutdown({ timeoutMs: config.jobDrainMs ?? 12_000 });
       await writeHeartbeat(config.heartbeatFile, { pid: process.pid, startedAt, updatedAt: nowIso(), status: 'stopped' });
     } catch (error) {
       logger.error({ err: error }, 'shutdown error');

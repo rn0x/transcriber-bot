@@ -80,9 +80,20 @@ ADMIN_IDS=123456789
 | `ASR_MODEL_PATH` | `./models/cohere-transcribe-2.0-nano-Q8_0.gguf` | الموديل السريع |
 | `ASR_ACCURATE_MODEL_PATH` | `./models/cohere-transcribe-2.0-Q4_K_M.gguf` | وضع الدقة |
 | `AUTO_DOWNLOAD_MODELS` | `all` | تنزيل الموديلات الناقصة داخل Docker: all/fast/false |
-| `ASR_THREADS` | `4` | أنوية التفريغ |
+| `AUTO_TUNE` | `true` | يكشف الأنوية/الرام/حدود cgroup ويضبط أحجام المجمعات تلقائيًا |
+| `ACCURATE_MODE_DEFAULT` | `true` | وضع الدقة Q4_K_M مفعّل افتراضيًا |
+| `ASR_THREADS` | `0` | `0` = تلقائي حسب أنوية السيرفر؛ قيمة صريحة = تجاوز يدوي |
+| `ASR_ACCURATE_POOL_SIZE` | `0` | `0` = تلقائي؛ عدد workers للنموذج الدقيق |
+| `ASR_FAST_POOL_SIZE` | `0` | `0` = تلقائي؛ عدد workers للنموذج السريع |
 | `ASR_LANGUAGE` | `ar` | لغة التفريغ: `ar`, `en`, `zh`, ... أو `auto` للكشف التلقائي |
-| `QUEUE_CONCURRENCY` | `1` | وظائف متوازية |
+| `SEGMENT_SECONDS` | `300` | طول المقطع الصوتي (ثوانٍ) |
+| `QUEUE_CONCURRENCY` | `0` | `0` = تلقائي؛ قيمة صريحة = تجاوز يدوي |
+| `PREPARE_CONCURRENCY` | `0` | `0` = تلقائي؛ توازي التحميل وffmpeg |
+| `WORKER_RECYCLE_JOBS` | `100` | إعادة تدوير worker بعد هذا العدد من القطع |
+| `WORKER_IDLE_TTL_MS` | `600000` | تحرير الـ workers الزائدة بعد خمولها |
+| `ETA_UPDATE_MS` | `60000` | فترة تحديث رسالة الانتظار/ETA |
+| `DELIVERY_MAX_ATTEMPTS` | `4` | محاولات إرسال تيليجرام عند 429/أخطاء الشبكة |
+| `JOB_DRAIN_MS` | `20000` | مدة الإيقاف الآمن قبل إعادة جدولة الوظائف |
 | `MAX_QUEUE` | `50` | أقصى طول طابور |
 | `FREE_ATTEMPTS` | `5` | المحاولات المجانية |
 | `DAILY_MINUTES` | `120` | حصة المشترك اليومية |
@@ -197,7 +208,7 @@ npm start
 
 ```bash
 npm run check     # node --check لكل الملفات
-npm test          # 64 اختبارًا: وحدات + تكامل + ASR حقيقي + soak
+npm test          # 79 اختبارًا: وحدات + تكامل + ASR حقيقي + auto-tune/pool + موثوقية + إحصاءات + soak
 npm run test:soak # 100 وظيفة متتالية ومراقبة RSS
 ```
 
@@ -224,6 +235,8 @@ ASR الحقيقي يستخدم `test/fixtures/jfk.wav` وموديل nano.
 /adminhelp               شرح جميع أوامر المدير
 /admin                   لوحة المدير
 /stats                   إحصاءات البوت
+/system                  حالة النظام والـ workers والطابور والعتاد المكتشف
+/queue [page]            طابور المعالجة بالتفصيل مع صفحات
 /user <id|@username>     عرض ملف مستخدم
 /ban <id|@username>      حظر مستخدم
 /unban <id|@username>    فك الحظر
@@ -297,11 +310,20 @@ docker compose up -d --no-build
 
 | الوضع | RAM | السرعة | 30 دقيقة |
 | --- | --- | --- | --- |
-| nano Q8_0 | ≈0.7–1.0GB | ≈8–11× | ≈3–4 دقائق |
-| 2B Q4_K_M | ≈1.5–1.8GB | ≈3–4× أبطأ | ≈10–12 دقيقة |
+| nano Q8_0 | ≈0.7–1.0GB/worker | ≈8–11× | ≈3–4 دقائق |
+| 2B Q4_K_M | ≈1.5–1.8GB/worker | ≈3–4× أبطأ | ≈10–12 دقيقة |
 
-`QUEUE_CONCURRENCY=1` موصى به. يمكن رفعه إلى 2 مع 16GB إذا توفرت أنوية كافية.
-الموديل 0.5–1.4GB، وملفات WAV المؤقتة تُحذف فور انتهاء الوظيفة.
+**وضع الدقة Q4_K_M هو الافتراضي.** عند تشغيل `AUTO_TUNE=true` يكتشف البوت
+الأنوية الفعلية وحدود cgroup (CPU/RAM) ومساحة القرص وحجم الموديلات، ثم يوزع
+threads وworkers تلقائيًا مع هامش أمان. على سيرفر 8 أنوية و16GB مثلًا يختار
+عادة 2–3 workers للنموذج الدقيق مع 2–3 threads لكل worker؛ الـ workers الزائدة
+تُنشأ عند الطلب وتُحرر عند الخمول. أي قيمة صريحة في `.env` تتجاوز الاختيار
+التلقائي. يمكن مشاهدة الإعداد المختار وسبب القرار من `/system` في لوحة المدير.
+
+الطابور يدعم ملفات قصيرة وطويلة معًا: الجدولة تُفضّل القصيرة مع aging يمنع
+تجويع الطويلة، وتُوزّع مقاطع الملف الطويل على أكثر من worker. الملفات المؤقتة
+تُحذف فور انتهاء الوظيفة، وتُحفظ نقاط تقدم المقاطع في SQLite للاستئناف بعد
+إعادة التشغيل.
 
 ### استكشاف الأخطاء
 
@@ -443,9 +465,11 @@ npm test
 npm run test:soak
 ```
 
-The suite includes a mock Telegram API server, real transcribe.cpp inference on
-the JFK sample, a 30-minute segmentation test, a 100-user broadcast with 429,
-and a 100-job RSS soak test. Latest result: **64/64 passing**.
+`npm test` runs config, migrations, quotas, formatting, subscription, rate-limit,
+broadcast, media probing/segmentation, real ASR when the model/fixture exist,
+auto-tune/pool/scheduler/ETA/resilience tests, the mock Telegram integration
+suite, and the 100-job soak/restart recovery tests. Update the count printed by
+the runner when reporting results.
 
 The Docker image was built and verified: both models load on Linux CPU, and
 real inference inside the image produced the correct JFK text (11s → 2.6s).
@@ -468,15 +492,28 @@ Admins can change the global default with `/set asr_language auto`.
 `json`, `sql`, `srt`, `vtt`. Documents use sanitized file names and are sent
 as Telegram documents.
 
-### Production sizing (16 GB Linux, no GPU)
+### Production sizing and auto-tuning (Linux, no GPU)
 
 | Mode | RAM | Speed | 30 min audio |
 | --- | --- | --- | --- |
-| nano Q8_0 | ≈0.7–1.0 GB | ≈8–11× realtime | ≈3–4 min |
-| 2B Q4_K_M | ≈1.5–1.8 GB | ≈3–4× slower | ≈10–12 min |
+| nano Q8_0 | ≈0.7–1.0 GB per worker | ≈8–11× realtime | ≈3–4 min |
+| 2B Q4_K_M | ≈1.5–1.8 GB per worker | ≈3–4× slower | ≈10–12 min |
 
-Keep `QUEUE_CONCURRENCY=1` for predictable latency; 2 is possible with 16 GB.
-Temporary WAV files are deleted immediately after each job.
+**Accurate Q4_K_M mode is the default.** With `AUTO_TUNE=true` the bot detects
+physical cores, CPU/RAM cgroup quotas (Docker), free disk and model sizes, then
+picks pool sizes and threads per worker automatically with safety headroom. On
+an 8-core / 16 GB host it typically selects 2–3 accurate workers × 2–3 threads;
+extra workers scale up on demand and idle workers are released. Explicit `.env`
+values (`ASR_THREADS`, `ASR_ACCURATE_POOL_SIZE`, `QUEUE_CONCURRENCY`, ...)
+override auto-tuning. Check the chosen configuration live with `/system` in the
+admin panel.
+
+Short and long files share the queue fairly: short jobs are preferred while
+aging prevents starvation, and long files split across multiple workers. Per-
+segment checkpoints in SQLite let interrupted jobs resume after restarts, and
+temporary WAV files are deleted when each job finishes. Telegram delivery uses
+bounded retry/backoff (including 429 `retry_after`) and keeps the cached result
+if delivery still fails so no transcript is lost.
 
 ### Troubleshooting
 
@@ -488,7 +525,8 @@ Temporary WAV files are deleted immediately after each job.
 | Channel verification fails | add the bot as channel admin and verify the id |
 | Files >20 MB fail | run the local Bot API and set `TELEGRAM_API_ROOT` |
 | `better-sqlite3` load error | use Node 24 and rerun `npm ci` |
-| High memory | lower `ASR_THREADS` / tune `WORKER_RECYCLE_JOBS` |
+| High memory | inspect `/system`; lower `ASR_ACCURATE_POOL_SIZE` or raise `AUTO_TUNE_RESERVE_MB` |
+| Slow queue | inspect `/system` pools/ETA; keep `AUTO_TUNE=true` or raise workers if RAM allows |
 
 ### Security
 

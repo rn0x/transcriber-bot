@@ -1,4 +1,4 @@
-import { nowIso } from '../utils/time.mjs';
+import { nowIso, startOfLocalDayIso } from '../utils/time.mjs';
 
 const LANGUAGES = new Set(['ar', 'en']);
 const FORMATS = new Set(['text', 'txt', 'json', 'sql', 'srt', 'vtt']);
@@ -58,6 +58,8 @@ export function createUsersService(db, config) {
   const stmtResetFreeUsed = db.prepare('UPDATE users SET free_used = 0, bonus_attempts = 0 WHERE id = ?');
   const stmtMarkOnboarded = db.prepare('UPDATE users SET onboarded = 1 WHERE id = ?');
   const stmtSetBlocked = db.prepare('UPDATE users SET blocked = ?, blocked_at = ? WHERE id = ?');
+  const countNewToday = db.prepare('SELECT COUNT(*) AS n FROM users WHERE created_at >= ?');
+  const countActiveToday = db.prepare('SELECT COUNT(*) AS n FROM users WHERE last_seen_at >= ?');
   const countAll = db.prepare('SELECT COUNT(*) AS n FROM users');
   const countBanned = db.prepare('SELECT COUNT(*) AS n FROM users WHERE is_banned = 1');
   const countBlocked = db.prepare('SELECT COUNT(*) AS n FROM users WHERE blocked = 1');
@@ -182,11 +184,14 @@ export function createUsersService(db, config) {
     grantAttemptsStmt.run(amount, userId);
   }
 
-  function stats() {
+  function stats(now = new Date()) {
+    const since = startOfLocalDayIso(now, config.timezone);
     return {
       total: countAll.get().n,
       banned: countBanned.get().n,
       blocked: countBlocked.get().n,
+      newToday: countNewToday.get(since).n,
+      activeToday: countActiveToday.get(since).n,
     };
   }
 

@@ -1,9 +1,11 @@
-import { formatDuration, truncate } from '../../utils/text.mjs';
+import { escapeHtml, formatBytes, formatDuration, truncate } from '../../utils/text.mjs';
 import { formatIsoForUser } from '../../utils/time.mjs';
 import {
   adminChannelsKeyboard,
   adminPanelKeyboard,
+  adminQueueKeyboard,
   adminSettingsKeyboard,
+  adminSystemKeyboard,
   adminUserKeyboard,
   adminUsersKeyboard,
   backKeyboard,
@@ -11,6 +13,21 @@ import {
 
 const PENDING_TTL_MS = 10 * 60 * 1000;
 const MAX_PENDING = 50;
+const QUEUE_PAGE_SIZE = 6;
+const STAGE_KEYS = {
+  download: 'progress.stageDownload',
+  convert: 'progress.stageConvert',
+  transcribe: 'progress.stageTranscribe',
+  send: 'progress.stageSend',
+};
+const KIND_KEYS = {
+  voice: 'admin.stats.kindVoice',
+  audio: 'admin.stats.kindAudio',
+  video: 'admin.stats.kindVideo',
+  video_note: 'admin.stats.kindVideoNote',
+  document: 'admin.stats.kindDocument',
+  other: 'admin.stats.kindOther',
+};
 
 export function createAdminHandlers(deps) {
   const { bot, users, settings, subscription, quota, jobs, broadcast, audit, i18n, logger, config } = deps;
@@ -97,27 +114,259 @@ export function createAdminHandlers(deps) {
   async function sendStats(ctx, { edit = false } = {}) {
     const language = ctx.state.language;
     audit.record(ctx.from.id, 'admin_view_stats', null, {});
-    const jobStats = jobs.stats();
+    const overall = jobs.globalStats();
     const userStats = users.stats();
     const usage = quota.globalStats();
-    const memory = process.memoryUsage();
-    const text = [
+    const notAvailable = i18n.t(language, 'common.notAvailable');
+    const firstAt = overall.firstAt
+      ? formatIsoForUser(overall.firstAt, config.timezone, language)
+      : notAvailable;
+    const lastDoneAt = overall.lastDoneAt
+      ? formatIsoForUser(overall.lastDoneAt, config.timezone, language)
+      : notAvailable;
+    const lines = [
       i18n.t(language, 'admin.stats.title'),
       '',
-      i18n.t(language, 'admin.stats.body', {
-        users: userStats.total,
+      i18n.t(language, 'admin.stats.overallTitle'),
+      i18n.t(language, 'admin.stats.overallLine', {
+        total: overall.total,
+        done: overall.done,
+        failed: overall.failed,
+        cancelled: overall.cancelled,
+        active: overall.active,
+        files: overall.done,
+        minutes: Math.round(overall.doneMinutes),
+        duration: formatDuration(overall.doneSeconds, language),
+        speed: overall.averageSpeed.toFixed(1),
+        firstAt,
+        lastDoneAt,
+      }),
+      '',
+      i18n.t(language, 'admin.stats.mediaTitle'),
+    ];
+    const mediaRows = [
+      ['voice', 'admin.stats.kindVoice', overall.media.voice, overall.mediaMinutes.voice],
+      ['audio', 'admin.stats.kindAudio', overall.media.audio, overall.mediaMinutes.audio],
+      ['video', 'admin.stats.kindVideo', overall.media.video, overall.mediaMinutes.video],
+      ['video_note', 'admin.stats.kindVideoNote', overall.media.video_note, overall.mediaMinutes.video_note],
+      ['document', 'admin.stats.kindDocument', overall.media.document, overall.mediaMinutes.document],
+      ['other', 'admin.stats.kindOther', overall.media.other, overall.mediaMinutes.other],
+    ];
+    const visibleMedia = mediaRows.filter(([, , count]) => count > 0);
+    if (visibleMedia.length === 0) {
+      lines.push(i18n.t(language, 'common.none'));
+    } else {
+      for (const [, labelKey, count, minutes] of visibleMedia) {
+        lines.push(
+          i18n.t(language, 'admin.stats.mediaLine', {
+            kind: i18n.t(language, labelKey),
+            count,
+            duration: formatDuration(minutes * 60, language),
+          }),
+        );
+      }
+    }
+    lines.push(
+      '',
+      i18n.t(language, 'admin.stats.usersTitle'),
+      i18n.t(language, 'admin.stats.usersLine', {
+        total: userStats.total,
+        newToday: userStats.newToday,
+        activeToday: userStats.activeToday,
         banned: userStats.banned,
         blocked: userStats.blocked,
-        jobs: jobStats.jobs,
-        minutes: (usage.seconds / 60).toFixed(1),
-        queue: jobStats.queue,
-        active: jobStats.active,
-        errors: jobStats.failed,
-        speed: jobStats.speed,
-        rss: Math.round(memory.rss / 1024 / 1024),
       }),
-    ].join('\n');
-    await sendOrEdit(ctx, text, backKeyboard(i18n, language), { edit });
+      '',
+      i18n.t(language, 'admin.stats.todayTitle'),
+      i18n.t(language, 'admin.stats.todayLine', {
+        jobs: overall.today.total,
+        done: overall.today.done,
+        failed: overall.today.failed,
+        minutes: (usage.seconds / 60).toFixed(1),
+      }),
+      '',
+      i18n.t(language, 'admin.stats.errorsTitle'),
+    );
+    if (overall.errors.length === 0) {
+      lines.push(i18n.t(language, 'admin.stats.errorsEmpty'));
+    } else {
+      for (const error of overall.errors.slice(0, 5)) {
+        lines.push(i18n.t(language, 'admin.stats.errorLine', { code: error.code, count: error.count }));
+      }
+    }
+    await sendOrEdit(ctx, lines.join('\n'), backKeyboard(i18n, language), { edit });
+  }
+
+  async function sendSystem(ctx, { edit = false } = {}) {
+    const language = ctx.state.language;
+    audit.record(ctx.from.id, 'admin_view_system', null, {});
+    const stats = jobs.stats();
+    const detected = stats.profile?.detected ?? {};
+    const tuning = stats.profile?.tuning ?? {};
+    const pools = stats.pools ?? [];
+    const activeJobs = jobs.listActive ? jobs.listActive(5) : [];
+    const stages = jobs.stageCounts ? jobs.stageCounts() : { transcribe: 0, download: 0, convert: 0, send: 0, other: 0 };
+    const preparing = (stages.download ?? 0) + (stages.convert ?? 0) + (stages.other ?? 0);
+    const transcribing = stages.transcribe ?? 0;
+    const totalSpeed = pools
+      .reduce((sum, pool) => sum + (Number(pool.speed) || 0) * Math.max(1, Number(pool.maxWorkers) || 1), 0)
+      .toFixed(1);
+    const totalActive = (stats.active ?? 0) + (stats.waiting ?? 0);
+    const moreActive = Math.max(0, totalActive - activeJobs.length);
+    const notAvailable = i18n.t(language, 'common.notAvailable');
+    const memoryUsage = process.memoryUsage();
+    const textParts = [
+      i18n.t(language, 'admin.system.title'),
+      '',
+      i18n.t(language, 'admin.system.body', {
+        cpu: detected.effectiveCpus ?? '?',
+        physical: detected.physicalCpus ?? '?',
+        quota: detected.cgroupCpuCores ?? notAvailable,
+        memory: detected.effectiveMemMb ?? '?',
+        memLimit: detected.cgroupMemLimitMb ?? notAvailable,
+        disk: detected.diskFreeMb ?? notAvailable,
+        workers: tuning.accurateWorkers ?? 1,
+        threads: tuning.accurateThreads ?? 4,
+        fastWorkers: tuning.fastWorkers ?? 1,
+        fastThreads: tuning.fastThreads ?? 4,
+        prepare: tuning.prepareConcurrency ?? 1,
+        pipeline: tuning.pipelineConcurrency ?? stats.concurrency ?? 1,
+        mode: tuning.mode ?? 'auto',
+        concurrency: stats.concurrency ?? 1,
+        queue: stats.waiting ?? 0,
+        active: stats.active ?? 0,
+        transcribing,
+        preparing,
+        totalSpeed,
+        rss: Math.round(memoryUsage.rss / 1024 / 1024),
+      }),
+    ];
+    if (pools.length > 0) {
+      textParts.push('', i18n.t(language, 'admin.system.poolTitle'));
+      for (const pool of pools) {
+        textParts.push(
+          i18n.t(language, 'admin.system.poolLine', {
+            model: pool.model,
+            threads: pool.threads,
+            workers: pool.workers,
+            maxWorkers: pool.maxWorkers,
+            busy: pool.busy,
+            idle: pool.idle,
+            queued: pool.queuedSegments,
+            speed: pool.speed,
+          }),
+        );
+      }
+    }
+    textParts.push('', i18n.t(language, 'admin.system.activeTitle'));
+    if (activeJobs.length === 0) {
+      textParts.push(i18n.t(language, 'admin.system.activeEmpty'));
+    } else {
+      for (const job of activeJobs) {
+        textParts.push(
+          i18n.t(language, 'admin.system.jobLine', {
+            id: String(job.id).slice(0, 8),
+            userId: job.user_id,
+            status: job.status,
+            stage: job.stage ?? '-',
+            progress: job.progress ?? 0,
+          }),
+        );
+      }
+      if (moreActive > 0) {
+        textParts.push(i18n.t(language, 'admin.system.moreActive', { count: moreActive }));
+      }
+    }
+    await sendOrEdit(ctx, textParts.join('\n'), adminSystemKeyboard(i18n, language, activeJobs), { edit });
+  }
+
+  function stageLabel(language, stage) {
+    const key = STAGE_KEYS[stage];
+    return key ? i18n.t(language, key) : i18n.t(language, 'common.notAvailable');
+  }
+
+  function kindLabel(language, kind) {
+    const key = KIND_KEYS[kind] ?? KIND_KEYS.other;
+    return i18n.t(language, key);
+  }
+
+  function contactHtml(language, requestUser) {
+    if (!requestUser) {
+      return `<code>?</code> — ${escapeHtml(i18n.t(language, 'admin.queue.userFallback'))}`;
+    }
+    const userId = Number(requestUser.id);
+    const displayName = String(requestUser.first_name ?? '').trim() || i18n.t(language, 'admin.queue.userFallback');
+    const escapedName = escapeHtml(displayName);
+    const namePart = Number.isSafeInteger(userId) && userId > 0
+      ? `<a href="tg://user?id=${userId}">${escapedName}</a>`
+      : escapedName;
+    const rawUsername = String(requestUser.username ?? '').replace(/^@/, '');
+    const usernamePart = /^[A-Za-z0-9_]{3,32}$/.test(rawUsername)
+      ? ` (<a href="https://t.me/${rawUsername}">@${escapeHtml(rawUsername)}</a>)`
+      : '';
+    const idPart = Number.isSafeInteger(userId) && userId > 0 ? ` — ID: <code>${userId}</code>` : '';
+    return `${namePart}${usernamePart}${idPart}`;
+  }
+
+  async function sendQueue(ctx, { edit = false, page = 1 } = {}) {
+    const language = ctx.state.language;
+    audit.record(ctx.from.id, 'admin_view_queue', null, { page });
+    const summary = jobs.queueSummary();
+    const pages = Math.max(1, Math.ceil(summary.total / QUEUE_PAGE_SIZE));
+    const current = Math.min(pages, Math.max(1, Number(page) || 1));
+    const offset = (current - 1) * QUEUE_PAGE_SIZE;
+    const items = summary.total > 0 ? jobs.listQueuePage(QUEUE_PAGE_SIZE, offset) : [];
+    const parts = [i18n.t(language, 'admin.queue.title')];
+    if (summary.total === 0) {
+      parts.push('', i18n.t(language, 'admin.queue.empty'));
+    } else {
+      parts.push(
+        i18n.t(language, 'admin.queue.summary', {
+          page: current,
+          pages,
+          total: summary.total,
+          duration: formatDuration(summary.seconds, language),
+        }),
+      );
+      for (let index = 0; index < items.length; index += 1) {
+        const job = items[index];
+        const number = offset + index + 1;
+        const duration = Number(job.duration_sec) > 0
+          ? formatDuration(job.duration_sec, language)
+          : i18n.t(language, 'common.unknown');
+        const size = Number(job.size_bytes) > 0
+          ? formatBytes(job.size_bytes, language)
+          : i18n.t(language, 'common.unknown');
+        const status = i18n.t(
+          language,
+          job.status === 'processing' ? 'common.processing' : 'common.queued',
+        );
+        parts.push(
+          '',
+          `${i18n.t(language, 'admin.queue.jobHeader', {
+            index: number,
+            id: String(job.id).slice(0, 8),
+          })} — ${contactHtml(language, users.getUser(job.user_id))}`,
+          i18n.t(language, 'admin.queue.jobMeta', {
+            kind: kindLabel(language, job.effective_kind ?? job.media_kind),
+            duration,
+            size,
+          }),
+          i18n.t(language, 'admin.queue.jobState', {
+            status,
+            stage: stageLabel(language, job.stage),
+            progress: job.progress ?? 0,
+            createdAt: formatIsoForUser(job.created_at, config.timezone, language),
+          }),
+        );
+      }
+    }
+    await sendOrEdit(ctx, parts.join('\n'), adminQueueKeyboard(i18n, language, {
+      page: current,
+      pages,
+      items,
+      startIndex: offset,
+    }), { edit });
   }
 
   async function sendChannels(ctx, { edit = false } = {}) {
@@ -224,6 +473,17 @@ export function createAdminHandlers(deps) {
   bot.command('stats', async (ctx) => {
     if (!requireAdmin(ctx)) return deny(ctx);
     await sendStats(ctx);
+  });
+
+  bot.command('system', async (ctx) => {
+    if (!requireAdmin(ctx)) return deny(ctx);
+    await sendSystem(ctx);
+  });
+
+  bot.command('queue', async (ctx) => {
+    if (!requireAdmin(ctx)) return deny(ctx);
+    const page = Number(String(ctx.match ?? '').trim()) || 1;
+    await sendQueue(ctx, { page });
   });
 
   bot.command('user', async (ctx) => {
@@ -527,6 +787,25 @@ export function createAdminHandlers(deps) {
         case 'stats':
           await sendStats(ctx, { edit: true });
           return;
+        case 'system':
+          await sendSystem(ctx, { edit: true });
+          return;
+        case 'queue': {
+          const page = Number(parsed.arg) || 1;
+          await sendQueue(ctx, { edit: true, page });
+          return;
+        }
+        case 'canceljob': {
+          const job = jobs.get(parsed.arg);
+          if (job) {
+            await jobs.cancel(job.id, job.user_id, { isAdmin: true });
+            audit.record(ctx.from.id, 'admin_cancel_job', job.id, { via: 'button' });
+          }
+          const returnPage = parsed.args?.[1];
+          if (returnPage) await sendQueue(ctx, { edit: true, page: Number(returnPage) || 1 });
+          else await sendSystem(ctx, { edit: true });
+          return;
+        }
         case 'users': {
           const pageSize = 10;
           const total = users.stats().total;
@@ -661,5 +940,5 @@ export function createAdminHandlers(deps) {
     }
   }
 
-  return { handleCallback, sendPanel, sendStats, sendChannels, sendSettings, sendLogs };
+  return { handleCallback, sendPanel, sendStats, sendSystem, sendQueue, sendChannels, sendSettings, sendLogs };
 }

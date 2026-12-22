@@ -15,6 +15,7 @@
     "test:soak": "node --test test/soak.test.mjs",
     "check": "node scripts/check-syntax.mjs",
     "lint": "npm run check",
+    "system:info": "node scripts/system-info.mjs",
     "download:models": "node scripts/download-models.mjs",
     "download:model": "node scripts/download-models.mjs",
     "healthcheck": "node scripts/healthcheck.mjs"

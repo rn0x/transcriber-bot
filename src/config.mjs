@@ -2,6 +2,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { z } from 'zod';
 import dotenv from 'dotenv';
+import { buildSystemProfile } from './services/system-profile.mjs';
 
 dotenv.config({ quiet: true });
 
@@ -60,17 +61,28 @@ const envSchema = z.object({
   HEARTBEAT_FILE: z.string().min(1).default('./data/heartbeat.json'),
   ASR_MODEL_PATH: z.string().min(1).default('./models/cohere-transcribe-2.0-nano-Q8_0.gguf'),
   ASR_ACCURATE_MODEL_PATH: z.string().min(1).default('./models/cohere-transcribe-2.0-Q4_K_M.gguf'),
-  ASR_THREADS: intFromEnv(4, 1, 128),
+  ASR_THREADS: intFromEnv(0, 0, 128),
   ASR_BACKEND: z.enum(['cpu', 'cpu_accel', 'vulkan', 'cuda', 'rocm', 'metal', 'auto']).default('cpu'),
+  ASR_ACCURATE_POOL_SIZE: intFromEnv(0, 0, 16),
+  ASR_FAST_POOL_SIZE: intFromEnv(0, 0, 16),
+  AUTO_TUNE: boolFromEnv(true),
+  AUTO_TUNE_RESERVE_CPUS: intFromEnv(0, 0, 64),
+  AUTO_TUNE_RESERVE_MB: intFromEnv(0, 0, 1_048_576),
+  ACCURATE_MODE_DEFAULT: boolFromEnv(true),
+  WORKER_IDLE_TTL_MS: intFromEnv(600_000, 10_000, 86_400_000),
   ASR_LANGUAGE: z
     .enum(['auto', 'ar', 'en', 'fr', 'de', 'it', 'es', 'pt', 'el', 'nl', 'pl', 'zh', 'ja', 'ko', 'vi'])
     .default('ar'),
-  SEGMENT_SECONDS: intFromEnv(600, 60, 1800),
-  WORKER_RECYCLE_JOBS: intFromEnv(20, 1, 1000),
+  SEGMENT_SECONDS: intFromEnv(300, 60, 1800),
+  WORKER_RECYCLE_JOBS: intFromEnv(100, 1, 10_000),
   WORKER_TIMEOUT_MS: intFromEnv(900_000, 30_000, 7_200_000),
   WORKER_MAX_OLD_GEN_MB: intFromEnv(1536, 256, 8192),
-  QUEUE_CONCURRENCY: intFromEnv(1, 1, 16),
+  QUEUE_CONCURRENCY: intFromEnv(0, 0, 64),
+  PREPARE_CONCURRENCY: intFromEnv(0, 0, 16),
   MAX_QUEUE: intFromEnv(50, 1, 10_000),
+  ETA_UPDATE_MS: intFromEnv(60_000, 10_000, 600_000),
+  DELIVERY_MAX_ATTEMPTS: intFromEnv(4, 1, 10),
+  JOB_DRAIN_MS: intFromEnv(20_000, 1_000, 300_000),
   FREE_ATTEMPTS: intFromEnv(5, 0, 1000),
   DAILY_MINUTES: intFromEnv(120, 0, 100_000),
   MAX_FILE_MB: intFromEnv(2000, 1, 4000),
@@ -110,13 +122,24 @@ function loadConfig(overrides = {}) {
     asrAccurateModelPath: path.resolve(cwd, env.ASR_ACCURATE_MODEL_PATH),
     asrThreads: env.ASR_THREADS,
     asrBackend: env.ASR_BACKEND,
+    asrAccuratePoolSize: env.ASR_ACCURATE_POOL_SIZE,
+    asrFastPoolSize: env.ASR_FAST_POOL_SIZE,
+    autoTune: env.AUTO_TUNE,
+    autoTuneReserveCpus: env.AUTO_TUNE_RESERVE_CPUS,
+    autoTuneReserveMemMb: env.AUTO_TUNE_RESERVE_MB,
+    accurateModeDefault: env.ACCURATE_MODE_DEFAULT,
+    workerIdleTtlMs: env.WORKER_IDLE_TTL_MS,
     asrLanguage: env.ASR_LANGUAGE,
     segmentSeconds: env.SEGMENT_SECONDS,
     workerRecycleJobs: env.WORKER_RECYCLE_JOBS,
     workerTimeoutMs: env.WORKER_TIMEOUT_MS,
     workerMaxOldGenMb: env.WORKER_MAX_OLD_GEN_MB,
     queueConcurrency: env.QUEUE_CONCURRENCY,
+    prepareConcurrency: env.PREPARE_CONCURRENCY,
     maxQueue: env.MAX_QUEUE,
+    etaUpdateMs: env.ETA_UPDATE_MS,
+    deliveryMaxAttempts: env.DELIVERY_MAX_ATTEMPTS,
+    jobDrainMs: env.JOB_DRAIN_MS,
     freeAttempts: env.FREE_ATTEMPTS,
     dailyMinutes: env.DAILY_MINUTES,
     maxFileMb: env.MAX_FILE_MB,
@@ -140,7 +163,10 @@ function loadConfig(overrides = {}) {
     tmpMaxAgeMs: 60 * 60 * 1000,
     maxActiveJobsPerUser: 1,
     workerMaxQueue: 1,
+    runtimeProfile: null,
   };
+
+  config.runtimeProfile = buildSystemProfile(config);
 
   // Validate the timezone early so every day-boundary calculation is correct.
   try {

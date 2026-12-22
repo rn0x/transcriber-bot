@@ -210,3 +210,20 @@ the included mock server exercises the exact Bot API methods.
   several mute cycles. This is intentional to avoid punishing a single burst.
 - No webhook/multi-instance support; use one bot instance (SQLite + queue are
   process-local apart from the DB).
+
+## 10. v2 upgrades delivered
+
+- Auto-tuned ASR worker pools (`system-profile.mjs`, `transcribe.mjs`) with
+  cgroup-aware CPU/RAM/disk detection, accurate Q4_K_M default, independent
+  accurate/fast pools, on-demand workers, idle shrink, OOM worker removal and
+  segment parallel scheduling with checkpoints (`008_job_checkpoints.sql`).
+- Fair mixed-workload queue (`job-queue.mjs`): short jobs preferred, aging
+  prevents starvation, prepare concurrency semaphore, adaptive pipeline.
+- Live queue ETA based on measured worker speed + simulated fair sharing;
+  queued messages refresh periodically; progress includes ETA.
+- Resilience: Telegram retry/backoff with `retry_after`, cached transcript kept
+  when final delivery fails (no charge), graceful shutdown requeues and resumes.
+- Admin `/system` panel, updated locales, `.env.example`, compose grace period,
+  and `npm run system:info`.
+- Verification: `npm run check` OK; `npm test` 75 tests, 74 pass, 1 skipped
+  (real ASR model absent on this dev host), 0 fail.

@@ -9,7 +9,7 @@ import {
 } from '../keyboards/index.mjs';
 
 export function registerStartHandlers(bot, deps) {
-  const { users, quota, subscription, settings, i18n, logger } = deps;
+  const { users, quota, subscription, settings, i18n, logger, jobs } = deps;
 
   async function sendSettings(ctx, { edit = false } = {}) {
     const user = users.getUser(ctx.from.id);
@@ -93,42 +93,57 @@ export function registerStartHandlers(bot, deps) {
     await ctx.reply(text, { parse_mode: 'HTML' });
   }
 
-  bot.command('start', async (ctx) => {
-    const user = ctx.state.user;
-    const language = user.language;
-    const greeting = i18n.t(language, 'start.greeting', {
+  async function sendWelcome(ctx) {
+    const user = users.getUser(ctx.from.id) ?? ctx.state.user;
+    const language = user?.language ?? ctx.state.language ?? 'ar';
+    const stats = statsSnapshot();
+    const free = user ? quota.freeAttemptsRemaining(user) : 0;
+    const text = i18n.t(language, 'start.welcome', {
       name: ctx.from.first_name || ctx.from.username || '',
+      maxMb: settings.get('max_file_mb'),
+      maxMinutes: settings.get('max_duration_min'),
+      files: stats.done,
+      minutes: Math.round(stats.doneSeconds / 60),
+      users: stats.users,
+      active: stats.active,
     });
-    const free = quota.freeAttemptsRemaining(user);
-    const lines = [
-      greeting,
-      '',
-      i18n.t(language, 'start.description'),
-      '',
-      i18n.t(language, 'start.sendMedia'),
-    ];
-    if (!user.is_vip && free > 0) {
+    const lines = [text];
+    if (user && !user.is_vip && free > 0) {
       lines.push('', i18n.t(language, 'start.freeAttempts', { count: free }));
     }
     await ctx.reply(lines.join('\n'), {
       parse_mode: 'HTML',
+      disable_web_page_preview: true,
       reply_markup: mainReplyKeyboard(i18n, language, ctx.state.isAdmin),
     });
+    return user;
+  }
 
-    if (!user.onboarded) {
+  function statsSnapshot() {
+    let overall = null;
+    try {
+      overall = jobs?.globalStats?.() ?? null;
+    } catch (error) {
+      logger.debug({ err: error }, 'failed to load overall stats');
+    }
+    const usersTotal = users.stats().total;
+    return {
+      done: overall?.done ?? 0,
+      doneSeconds: overall?.doneSeconds ?? 0,
+      active: overall?.active ?? 0,
+      users: usersTotal,
+    };
+  }
+
+  bot.command('start', async (ctx) => {
+    const user = await sendWelcome(ctx);
+    if (user && !user.onboarded) {
       await sendOnboarding(ctx, user);
     }
   });
 
   bot.command('help', async (ctx) => {
-    const language = ctx.state.language;
-    await ctx.reply(
-      i18n.t(language, 'help.body', {
-        maxMb: settings.get('max_file_mb'),
-        maxMinutes: settings.get('max_duration_min'),
-      }),
-      { parse_mode: 'HTML', disable_web_page_preview: true },
-    );
+    await sendWelcome(ctx);
   });
 
   bot.command('settings', async (ctx) => {
@@ -179,13 +194,7 @@ export function registerStartHandlers(bot, deps) {
     if (labels.settings.includes(text)) return sendSettings(ctx);
     if (labels.account.includes(text)) return sendAccount(ctx);
     if (labels.help.includes(text)) {
-      return ctx.reply(
-        i18n.t(language, 'help.body', {
-          maxMb: settings.get('max_file_mb'),
-          maxMinutes: settings.get('max_duration_min'),
-        }),
-        { parse_mode: 'HTML', disable_web_page_preview: true },
-      );
+      return sendWelcome(ctx);
     }
     if (labels.admin.includes(text)) {
       if (!ctx.state.isAdmin) {
