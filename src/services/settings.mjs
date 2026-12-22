@@ -21,6 +21,7 @@ const SETTING_SCHEMAS = {
     const normalized = String(value).toLowerCase();
     return ['1', 'true', 'yes', 'on'].includes(normalized);
   }, z.boolean()),
+  long_fast_threshold_min: z.coerce.number().int().min(0).max(1440),
   asr_language: z.enum(['auto', 'ar', 'en', 'fr', 'de', 'it', 'es', 'pt', 'el', 'nl', 'pl', 'zh', 'ja', 'ko', 'vi']),
 };
 
@@ -35,6 +36,7 @@ function defaultsFromConfig(config) {
     maintenance: false,
     fail_open: config.subscriptionFailOpen,
     accurate_mode: config.accurateModeDefault !== false,
+    long_fast_threshold_min: config.longFastThresholdMin ?? 0,
     asr_language: config.asrLanguage,
   };
 }

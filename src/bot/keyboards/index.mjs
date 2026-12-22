@@ -180,7 +180,15 @@ export function adminChannelsKeyboard(i18n, language, channels) {
 
 export function adminSettingsKeyboard(i18n, language, settings) {
   const state = (value) => (value ? i18n.t(language, 'common.on') : i18n.t(language, 'common.off'));
-  return new InlineKeyboard()
+  const threshold = Number(settings.long_fast_threshold_min) || 0;
+  const preset = (minutes) => {
+    const label = minutes === 0
+      ? i18n.t(language, 'admin.settings.longFastOffButton')
+      : i18n.t(language, 'admin.settings.longFastPreset', { minutes });
+    const marked = threshold === minutes ? `✓ ${label}` : label;
+    return [marked, `admin:set:long_fast_threshold_min:${minutes}`];
+  };
+  const keyboard = new InlineKeyboard()
     .text(
       i18n.t(language, 'admin.settings.toggleMaintenance', { state: state(settings.maintenance) }),
       `admin:set:maintenance:${settings.maintenance ? 'off' : 'on'}`,
@@ -195,8 +203,18 @@ export function adminSettingsKeyboard(i18n, language, settings) {
       i18n.t(language, 'admin.settings.toggleAccurate', { state: state(settings.accurate_mode) }),
       `admin:set:accurate_mode:${settings.accurate_mode ? 'off' : 'on'}`,
     )
-    .row()
-    .text(i18n.t(language, 'admin.buttons.back'), 'admin:panel');
+    .row();
+  for (const minutes of [0, 30, 60]) {
+    const [label, data] = preset(minutes);
+    keyboard.text(label, data);
+  }
+  keyboard.row();
+  for (const minutes of [90, 120]) {
+    const [label, data] = preset(minutes);
+    keyboard.text(label, data);
+  }
+  keyboard.row().text(i18n.t(language, 'admin.buttons.back'), 'admin:panel');
+  return keyboard;
 }
 
 export function backKeyboard(i18n, language, target = 'admin:panel') {

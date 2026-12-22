@@ -1,4 +1,4 @@
-# AGENTS.md — Engineering Guide
+﻿# AGENTS.md — Engineering Guide
 
 ## Purpose
 
@@ -212,14 +212,14 @@ Dockerfile, docker-compose.yml, .env.example, PLAN.md, README.md
 
 ## Testing
 
-- `npm test` runs 79 tests: config, migrations, quotas/timezone, formatting,
+- `npm test` runs 81 tests: config, migrations, quotas/timezone, formatting,
   subscription cache/errors, rate-limit escalation, 100-user broadcast with 429,
   media probing and segmentation, auto-tune profile/pool scheduling/ETA,
   short-job priority, all-time/media/error statistics, paginated admin queue,
   checkpoints and delivery retry resilience, real transcribe.cpp ASR when
   `test/fixtures/jfk.wav` and the model exist, Telegram-mock bot integration,
   100-job soak, restart recovery, and locale/key consistency.
-- Latest verified result: 78 passed, 1 skipped (real ASR without local model),
+- Latest verified result: 80 passed, 1 skipped (real ASR without local model),
   0 failed.
 - The ASR test skips only when the model or fixture is missing.
 - Tests use `:memory:` SQLite except the WAL check.

@@ -516,6 +516,19 @@ test('invalid callback data is rejected without side effects', { timeout: 20_000
   assert.ok(invalid, 'unknown callback data must be rejected');
 });
 
+test('admin can route long files to the fast model from settings', { timeout: 20_000 }, async (t) => {
+  const { mock, services, sendCallback, sendCommand, user } = await setup(t);
+  await sendCallback('admin:set:long_fast_threshold_min:30', user(ADMIN_ID));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(services.settings.get('long_fast_threshold_min'), 30);
+  const settingsMessage = [...mock.messages]
+    .reverse()
+    .find((message) => message.chat?.id === ADMIN_ID && String(message.text ?? '').includes('30'));
+  assert.ok(settingsMessage, 'settings panel should be re-rendered with the new threshold');
+  await sendCommand('/set long_fast_threshold_min 0', user(ADMIN_ID));
+  assert.equal(services.settings.get('long_fast_threshold_min'), 0);
+});
+
 test('admin system panel shows detected hardware, pools and active jobs', { timeout: 20_000 }, async (t) => {
   const { mock, sendCommand, user } = await setup(t);
   await sendCommand('/system', user(ADMIN_ID));

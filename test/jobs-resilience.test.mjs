@@ -56,7 +56,7 @@ function makeTranscriber({ stats, transcribe } = {}) {
   };
 }
 
-async function setupJobs({ configExtra = {}, api = {}, transcriber = makeTranscriber(), segments = 1 } = {}) {
+async function setupJobs({ configExtra = {}, api = {}, transcriber = makeTranscriber(), segments = 1, probeDurationSec = 30 } = {}) {
   resetConfigForTests();
   const config = getConfig({
     BOT_TOKEN: TOKEN,
@@ -99,17 +99,17 @@ async function setupJobs({ configExtra = {}, api = {}, transcriber = makeTranscr
   };
   const media = {
     async probe() {
-      return { durationSec: 30, audioStreams: [] };
+      return { durationSec: probeDurationSec, audioStreams: [] };
     },
     async convertToSegments(_path, outputDir) {
       return {
         segments: Array.from({ length: segments }, (_, index) => ({
           index,
           path: `${outputDir}/segment-${String(index).padStart(5, '0')}.wav`,
-          durationSec: 30 / segments,
-          offsetSec: (30 / segments) * index,
+          durationSec: probeDurationSec / segments,
+          offsetSec: (probeDurationSec / segments) * index,
         })),
-        totalDurationSec: 30,
+        totalDurationSec: probeDurationSec,
       };
     },
   };
@@ -151,8 +151,74 @@ async function setupJobs({ configExtra = {}, api = {}, transcriber = makeTranscr
       duration: durationSec,
     };
   }
-  return { db, config, jobs, users, quota, sent, addUser, descriptor, i18n };
+  return { db, config, jobs, users, settings, quota, sent, addUser, descriptor, i18n };
 }
+
+test('long files route to the fast model when the threshold is enabled', { timeout: 20_000 }, async () => {
+  const seen = [];
+  const transcriber = makeTranscriber({
+    transcribe(segments, options) {
+      seen.push(Boolean(options.accurate));
+      options.onProgress?.({ segmentIndex: segments.length, segmentCount: segments.length, percent: 100 });
+      const durationSec = segments.reduce((sum, segment) => sum + segment.durationSec, 0);
+      return {
+        text: 'routed text',
+        segments: [{ index: 0, text: 'routed text', startMs: 0, endMs: durationSec * 1000 }],
+        words: [],
+        language: options.language ?? 'ar',
+        durationSec,
+        processingSec: 1,
+        speed: durationSec,
+        model: options.accurate ? 'accurate.gguf' : 'fast.gguf',
+        truncated: false,
+      };
+    },
+  });
+  const { db, jobs, settings, addUser, descriptor } = await setupJobs({
+    probeDurationSec: 3600,
+    transcriber,
+  });
+  const user = addUser(70);
+  // Default: routing disabled, every file uses the accurate model.
+  assert.equal(settings.get('long_fast_threshold_min'), 0);
+  let created = jobs.enqueue({
+    user,
+    chatId: 70,
+    messageId: 701,
+    outputFormat: 'text',
+    media: descriptor('long-default', 3600),
+  });
+  created.start();
+  await jobs.queue.onIdle();
+  assert.deepEqual(seen.slice(-1), [true]);
+
+  // Threshold 30 minutes: a 60-minute file switches to the fast model.
+  settings.set('long_fast_threshold_min', 30);
+  created = jobs.enqueue({
+    user,
+    chatId: 70,
+    messageId: 702,
+    outputFormat: 'text',
+    media: descriptor('long-fast', 3600),
+  });
+  created.start();
+  await jobs.queue.onIdle();
+  assert.deepEqual(seen.slice(-1), [false]);
+
+  // Threshold 120 minutes: the same 60-minute file stays on the accurate model.
+  settings.set('long_fast_threshold_min', 120);
+  created = jobs.enqueue({
+    user,
+    chatId: 70,
+    messageId: 703,
+    outputFormat: 'text',
+    media: descriptor('long-accurate', 3600),
+  });
+  created.start();
+  await jobs.queue.onIdle();
+  assert.deepEqual(seen.slice(-1), [true]);
+  db.close();
+});
 
 test('all-time global stats include media kinds, minutes and errors', { timeout: 20_000 }, async () => {
   const { db, jobs, addUser, descriptor } = await setupJobs();

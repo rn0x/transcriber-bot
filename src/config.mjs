@@ -69,6 +69,7 @@ const envSchema = z.object({
   AUTO_TUNE_RESERVE_CPUS: intFromEnv(0, 0, 64),
   AUTO_TUNE_RESERVE_MB: intFromEnv(0, 0, 1_048_576),
   ACCURATE_MODE_DEFAULT: boolFromEnv(true),
+  LONG_FAST_THRESHOLD_MIN: intFromEnv(0, 0, 1440),
   WORKER_IDLE_TTL_MS: intFromEnv(600_000, 10_000, 86_400_000),
   ASR_LANGUAGE: z
     .enum(['auto', 'ar', 'en', 'fr', 'de', 'it', 'es', 'pt', 'el', 'nl', 'pl', 'zh', 'ja', 'ko', 'vi'])
@@ -128,6 +129,7 @@ function loadConfig(overrides = {}) {
     autoTuneReserveCpus: env.AUTO_TUNE_RESERVE_CPUS,
     autoTuneReserveMemMb: env.AUTO_TUNE_RESERVE_MB,
     accurateModeDefault: env.ACCURATE_MODE_DEFAULT,
+    longFastThresholdMin: env.LONG_FAST_THRESHOLD_MIN,
     workerIdleTtlMs: env.WORKER_IDLE_TTL_MS,
     asrLanguage: env.ASR_LANGUAGE,
     segmentSeconds: env.SEGMENT_SECONDS,

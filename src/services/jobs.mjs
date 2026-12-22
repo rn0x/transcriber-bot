@@ -180,10 +180,24 @@ export function createJobsService({
     return stats.pools?.find((pool) => pool.key === key) ?? null;
   }
 
+  // Model routing: accurate mode applies to short files. When
+  // long_fast_threshold_min > 0, files longer than that threshold use the
+  // lighter/faster model so long jobs finish much sooner. Threshold 0 disables
+  // routing, so every file uses the accurate model.
+  function usesAccurateModel(durationSec) {
+    if (!settings.get('accurate_mode')) return false;
+    const thresholdMin = Number(settings.get('long_fast_threshold_min')) || 0;
+    const duration = Number(durationSec);
+    if (thresholdMin > 0 && Number.isFinite(duration) && duration > thresholdMin * 60) {
+      return false;
+    }
+    return true;
+  }
+
   function estimateForJob(jobId, { accurate } = {}) {
     const job = getJob.get(jobId);
     if (!job) return { position: 1, jobsAhead: 0, audioAheadSec: 0, etaSec: 5 };
-    const useAccurate = accurate ?? Boolean(settings.get('accurate_mode'));
+    const useAccurate = accurate ?? usesAccurateModel(jobDurationHint(job));
     const pool = modelStatsFor(useAccurate);
     const maxWorkers = Math.max(
       1,
@@ -635,7 +649,9 @@ export function createJobsService({
     if (internalCodes.includes(appError.code)) {
       await adminNotifier
         .sendToAdmins(appError.code === 'MODEL_MISSING' ? 'adminAlerts.modelMissing' : 'adminAlerts.jobFailed', {
-          path: settings.get('accurate_mode') ? config.asrAccurateModelPath : config.asrModelPath,
+          path: usesAccurateModel(job.duration_sec ?? jobDurationHint(job))
+            ? config.asrAccurateModelPath
+            : config.asrModelPath,
           jobId: job.id,
           userId: job.user_id,
           error: `${appError.code}: ${appError.message}`.slice(0, 500),
@@ -872,7 +888,7 @@ export function createJobsService({
       }, { jobId: job.id, priority: job.priority, durationSec: jobDurationHint(job) });
 
       const { durationSec, conversion, isPrivileged } = prepared;
-      const accurate = Boolean(settings.get('accurate_mode'));
+      const accurate = usesAccurateModel(durationSec);
       const transcribeStartedAt = Date.now();
       const poolSpeed = modelStatsFor(accurate)?.speed ?? (accurate ? 2.5 : 6);
       await reporter.update(30, 'Transcribe', { segment: 1, total: conversion.segments.length }, { force: true });

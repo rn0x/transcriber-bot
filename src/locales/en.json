@@ -302,13 +302,17 @@
     },
     "settings": {
       "title": "⚙️ Bot settings",
-      "body": "free_attempts: <b>{{freeAttempts}}</b>\ndaily_minutes: <b>{{dailyMinutes}}</b>\nmax_file_mb: <b>{{maxFileMb}}</b>\nmax_duration_min: <b>{{maxDurationMin}}</b>\nmaintenance: <b>{{maintenance}}</b>\nfail_open: <b>{{failOpen}}</b>\naccurate_mode: <b>{{accurateMode}}</b>\nasr_language: <b>{{asrLanguage}}</b>\n\nChange with:\n/set free_attempts 5\n/set daily_minutes 120\n/set max_file_mb 2000\n/set max_duration_min 180\n/set maintenance on\n/set fail_open off\n/set accurate_mode on\n/set asr_language auto",
+      "body": "free_attempts: <b>{{freeAttempts}}</b>\ndaily_minutes: <b>{{dailyMinutes}}</b>\nmax_file_mb: <b>{{maxFileMb}}</b>\nmax_duration_min: <b>{{maxDurationMin}}</b>\nmaintenance: <b>{{maintenance}}</b>\nfail_open: <b>{{failOpen}}</b>\naccurate_mode: <b>{{accurateMode}}</b>\n{{longFastMode}}\nasr_language: <b>{{asrLanguage}}</b>\n\nChange with:\n/set free_attempts 5\n/set daily_minutes 120\n/set max_file_mb 2000\n/set max_duration_min 180\n/set maintenance on\n/set fail_open off\n/set accurate_mode on\n/set long_fast_threshold_min 30\n/set asr_language auto",
       "updated": "Setting <b>{{key}}</b> updated to <b>{{value}}</b>.",
       "unknown": "Unknown setting.",
       "invalid": "Invalid value for {{key}}.",
       "toggleMaintenance": "maintenance: {{state}}",
       "toggleFailOpen": "fail_open: {{state}}",
-      "toggleAccurate": "accurate_mode: {{state}}"
+      "toggleAccurate": "accurate_mode: {{state}}",
+      "longFastOff": "Fast model for long files: off (all files use the accurate model)",
+      "longFastOn": "Files longer than {{minutes}} minutes use the lighter model",
+      "longFastOffButton": "Long: off",
+      "longFastPreset": "Long > {{minutes}}m"
     },
     "broadcast": {
       "title": "📣 Broadcast",

@@ -1,4 +1,4 @@
-# Telegram Audio/Video → Text Bot | بوت تفريغ الصوت والفيديو
+﻿# Telegram Audio/Video → Text Bot | بوت تفريغ الصوت والفيديو
 
 ![Transcriber Bot — local speech-to-text social preview](assets/social-preview.png)
 
@@ -82,6 +82,7 @@ ADMIN_IDS=123456789
 | `AUTO_DOWNLOAD_MODELS` | `all` | تنزيل الموديلات الناقصة داخل Docker: all/fast/false |
 | `AUTO_TUNE` | `true` | يكشف الأنوية/الرام/حدود cgroup ويضبط أحجام المجمعات تلقائيًا |
 | `ACCURATE_MODE_DEFAULT` | `true` | وضع الدقة Q4_K_M مفعّل افتراضيًا |
+| `LONG_FAST_THRESHOLD_MIN` | `0` | `0` = معطل (كل الملفات بالنموذج الدقيق)؛ عند تعيينه، الملفات الأطول من هذا الحد بالدقائق تستخدم النموذج الأخف |
 | `ASR_THREADS` | `0` | `0` = تلقائي حسب أنوية السيرفر؛ قيمة صريحة = تجاوز يدوي |
 | `ASR_ACCURATE_POOL_SIZE` | `0` | `0` = تلقائي؛ عدد workers للنموذج الدقيق |
 | `ASR_FAST_POOL_SIZE` | `0` | `0` = تلقائي؛ عدد workers للنموذج السريع |
@@ -208,7 +209,7 @@ npm start
 
 ```bash
 npm run check     # node --check لكل الملفات
-npm test          # 79 اختبارًا: وحدات + تكامل + ASR حقيقي + auto-tune/pool + موثوقية + إحصاءات + soak
+npm test          # 81 اختبارًا: وحدات + تكامل + ASR حقيقي + auto-tune/pool + موثوقية + إحصاءات + soak
 npm run test:soak # 100 وظيفة متتالية ومراقبة RSS
 ```
 
@@ -258,6 +259,8 @@ ASR الحقيقي يستخدم `test/fixtures/jfk.wav` وموديل nano.
 /set <key> <value>       free_attempts, daily_minutes,
                          max_file_mb, max_duration_min,
                          maintenance, fail_open, accurate_mode,
+                         long_fast_threshold_min (0 = off; long files
+                         above this many minutes use the lighter model),
                          asr_language (ar/en/zh/.../auto)
 /broadcast               بث رسالة لكل المستخدمين
 /logs                    آخر الأحداث

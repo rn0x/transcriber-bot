@@ -406,6 +406,9 @@ export function createAdminHandlers(deps) {
         failOpen: values.fail_open ? i18n.t(language, 'common.on') : i18n.t(language, 'common.off'),
         accurateMode: values.accurate_mode ? i18n.t(language, 'common.on') : i18n.t(language, 'common.off'),
         asrLanguage: values.asr_language,
+        longFastMode: values.long_fast_threshold_min > 0
+          ? i18n.t(language, 'admin.settings.longFastOn', { minutes: values.long_fast_threshold_min })
+          : i18n.t(language, 'admin.settings.longFastOff'),
       }),
     ].join('\n');
     await sendOrEdit(ctx, text, adminSettingsKeyboard(i18n, language, values), { edit });
@@ -920,7 +923,7 @@ export function createAdminHandlers(deps) {
         }
         case 'set': {
           const [key, value] = parsed.args ?? [];
-          if (!['maintenance', 'fail_open', 'accurate_mode'].includes(key)) {
+          if (!['maintenance', 'fail_open', 'accurate_mode', 'long_fast_threshold_min'].includes(key)) {
             await ctx.reply(i18n.t(language, 'admin.settings.unknown'), { parse_mode: 'HTML' });
             return;
           }
